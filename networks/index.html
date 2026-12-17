@@ -5,40 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Networks</title>
 <meta name="description" content="Computer networks through playable essays, games and knowledge maps.">
+<meta name="theme-color" content="#0c0810">
+<link rel="icon" href="../shared/icon.svg">
 <link rel="stylesheet" href="../shared/base.css">
-<style>
-  .kind { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 8px 48px; padding-block: 28px; border-top: 2px solid var(--ink); }
-  .kind ul { list-style: none; margin: 0; padding: 0; }
-  .kind li a { font-size: 24px; font-weight: 500; }
-  .kind li p, .none { color: var(--soft); margin: 4px 0 0; }
-  @media (max-width: 700px) { .kind { grid-template-columns: minmax(0, 1fr); } }
-</style>
 </head>
 <body>
-<nav class="crumbs"><a href="../">Projects</a> / Networks</nav>
+<header class="nav">
+  <a class="nav-name" href="../">Projects</a>
+  <nav aria-label="Pages"><a class="here" href="./" aria-current="page">Networks</a><a href="essays/tcp/">TCP</a></nav>
+</header>
 <main>
-  <header class="band plane">
-    <h1>Networks</h1>
-    <p>How computers talk to each other, one idea at a time. Read the essays, play the games, or use the maps to see how it all connects.</p>
-  </header>
-  <div class="band">
-    <section class="kind">
-      <h2>Playable essays</h2>
-      <ul>
-        <!-- One <li> per essay -->
-        <li><a href="essays/tcp/">TCP</a><p>How to deliver data perfectly over a network that loses it.</p></li>
-      </ul>
-    </section>
-    <section class="kind">
-      <h2>Games</h2>
-      <p class="none">None yet.</p>
-    </section>
-    <section class="kind">
-      <h2>Knowledge maps</h2>
-      <p class="none">None yet.</p>
-    </section>
-  </div>
+  <section class="top">
+    <canvas class="net" aria-hidden="true"></canvas>
+    <div>
+      <h1>Networks</h1>
+      <p class="tagline">How computers talk to each other, one idea at a time.</p>
+      <p>Read the essays, play the games, or use the maps to see how it all connects.</p>
+      <a class="btn main" href="#all">Pick a way in</a>
+    </div>
+  </section>
+  <section class="band" id="all">
+    <div class="accordion">
+      <article class="panel open">
+        <canvas data-art="ladder" aria-hidden="true"></canvas>
+        <h2><button type="button" aria-expanded="true"><span>Playable essays</span></button></h2>
+        <div class="panel-body">
+          <!-- One block per essay -->
+          <h3><a href="essays/tcp/">TCP</a></h3>
+          <p>How to deliver data perfectly over a network that loses it.</p>
+          <p><a class="btn main" href="essays/tcp/">Play the essay</a></p>
+        </div>
+      </article>
+      <article class="panel">
+        <canvas data-art="queues" aria-hidden="true"></canvas>
+        <h2><button type="button" aria-expanded="false"><span>Games</span></button></h2>
+        <div class="panel-body"><p>No games yet.</p></div>
+      </article>
+      <article class="panel">
+        <canvas data-art="map" aria-hidden="true"></canvas>
+        <h2><button type="button" aria-expanded="false"><span>Knowledge maps</span></button></h2>
+        <div class="panel-body"><p>No maps yet.</p></div>
+      </article>
+    </div>
+  </section>
 </main>
-<footer>Made by Varidhi Jain</footer>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../shared/site.js"></script>
 </body>
 </html>

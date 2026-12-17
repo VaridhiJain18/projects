@@ -1,4 +1,4 @@
-/* The five toys on the TCP page. Each block is independent. */
+/* The toys on the TCP page. Each block is independent. */
 const onResize = (el, draw) => new ResizeObserver(draw).observe(el.parentElement);
 const size = (svg, h) => {
   const w = svg.parentElement.clientWidth - parseFloat(getComputedStyle(svg.parentElement).paddingLeft) * 2;
@@ -30,7 +30,7 @@ const cross = (x, y) => `<path class="cross" d="M${x - 7} ${y - 7}l14 14m0-14l-1
     svg.innerHTML = `<text x="0" y="14">Sender</text><text x="${w}" y="14" text-anchor="end">Receiver</text>` + letters.map((l, i) => {
       const y = 38 + i * lane, f = Math.min(t / l.time, l.lost ? l.stop : 1), x = a + (b - a) * f;
       const gone = l.lost && f === l.stop;
-      return `<path class="wire${gone ? " lost" : ""}" d="M${a} ${y}H${x}"/>` + (gone ? cross(x, y)
+      return `<path class="wire data${gone ? " lost" : ""}" d="M${a} ${y}H${x}"/>` + (gone ? cross(x, y)
         : `<rect class="pkt" x="${x - 13}" y="${y - 12}" width="26" height="24"/><text class="b on" x="${x}" y="${y + 5}" text-anchor="middle">${l.c}</text>`);
     }).join("");
     $("#rawOut").textContent = letters.filter((l) => !l.lost && l.time <= t).sort((p, q) => p.time - q.time).map((l) => l.c).join("") || "…";
@@ -76,7 +76,7 @@ function exchange(id, intro, getSteps) {
     steps.slice(0, at).forEach((s, i) => {
       const y = 56 + i * gap, right = s.from === "client", x0 = right ? a : b, x1 = right ? b : a, d = right ? 1 : -1;
       const tilt = (Math.atan2(34, x1 - x0) * 180) / Math.PI - (right ? 0 : 180);
-      out += `<path class="wire" d="M${x0} ${y}L${x1} ${y + 34}m${-11 * d} ${-7}l${11 * d} 7l${-12 * d} 5"/>
+      out += `<path class="wire ${right ? "data" : "ack"}" d="M${x0} ${y}L${x1} ${y + 34}m${-11 * d} ${-7}l${11 * d} 7l${-12 * d} 5"/>
         <text class="${i === at - 1 ? "b" : ""}" transform="translate(${w / 2} ${y + 9}) rotate(${tilt})" text-anchor="middle">${s.label}</text>`;
     });
     svg.innerHTML = out;
@@ -137,11 +137,15 @@ function exchange(id, intro, getSteps) {
       const gone = p.lostAt !== null && p.lostAt <= sim.now;
       const end = gone ? p.lostAt : Math.min(sim.now, p.t1);
       const [x0, y0] = spot(p, p.t0), [x1, y1] = spot(p, end);
-      lines += `<path class="wire${gone ? " lost" : ""}" d="M${x0} ${y0}L${x1} ${y1}"/>`;
+      lines += `<path class="wire ${p.kind}${gone ? " lost" : ""}" d="M${x0} ${y0}L${x1} ${y1}"/>`;
       lines += p.kind === "data"
         ? `<text class="${p.again ? "b" : ""}" x="${a - 8}" y="${y0 + 5}" text-anchor="end">${p.again ? "again " : "seq "}${p.value}</text>`
         : `<text x="${b + 8}" y="${y0 + 5}">ACK ${p.value}</text>`;
-      if (gone) tops += cross(x1, y1);
+      if (gone) {
+        const age = (sim.now - p.lostAt) / 500;
+        tops += cross(x1, y1);
+        if (age < 1) tops += `<circle class="boom" cx="${x1}" cy="${y1}" r="${8 + age * 30}" opacity="${1 - age}"/>`;
+      }
       else if (sim.now < p.t1) tops += p.kind === "data"
         ? `<rect class="pkt" x="${x1 - 15}" y="${y1 - 9}" width="30" height="18"/>`
         : `<rect class="ackpkt" x="${x1 - 12}" y="${y1 - 7}" width="24" height="14" rx="7"/>`;
@@ -243,7 +247,7 @@ function estimate(samples, margin) {
     svg.innerHTML = [0, 100, 200, 300].map((v) => `<path d="M${l} ${y(v)}H${r}" stroke="var(--line)"/><text x="${l - 8}" y="${y(v) + 5}" text-anchor="end">${v}</text>`).join("")
       + `<text x="${l}" y="${h - 6}">Round trips over time (vertical scale in ms)</text>
       <path d="${path("avg", 0)}" fill="none" stroke="var(--ink)" stroke-width="2"/>
-      <path d="${path("limit", 1)}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 5"/>`
+      <path d="${path("limit", 1)}" fill="none" stroke="var(--ack)" stroke-width="3" stroke-dasharray="7 5"/>`
       + rows.map((d, i) => d.early
         ? cross(x(i), y(d.rtt))
         : `<circle cx="${x(i)}" cy="${y(d.rtt)}" r="4.5" class="pkt"/>`).join("")

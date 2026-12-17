@@ -5,42 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects</title>
 <meta name="description" content="Topics explained through things you can play with, by Varidhi Jain.">
+<meta name="theme-color" content="#0c0810">
+<link rel="icon" href="shared/icon.svg">
 <link rel="stylesheet" href="shared/base.css">
-<style>
-  .topic { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
-  .topic h2 a { text-decoration-thickness: 2px; }
-  @media (max-width: 700px) { .topic { grid-template-columns: minmax(0, 1fr); } }
-</style>
 </head>
 <body>
+<header class="nav">
+  <a class="nav-name" href="https://varidhijain18.github.io/">Varidhi Jain</a>
+  <nav aria-label="Topics"><a href="networks/">Networks</a></nav>
+</header>
 <main>
-  <header class="band">
-    <h1>Projects</h1>
-    <p>Topics explained through things you can play with. By Varidhi Jain.</p>
-  </header>
-  <section class="band plane">
-    <div class="topic">
-      <div>
-        <h2><a href="networks/">Networks</a></h2>
-        <p>How computers talk to each other, and what happens when the wires let them down.</p>
-        <p>First up: a playable essay on <a href="networks/essays/tcp/">TCP</a>.</p>
-      </div>
-      <svg viewBox="0 0 560 300" role="img" aria-label="Two computers exchanging packets. One packet is lost and sent again.">
-        <g stroke="var(--ink)" stroke-width="3" fill="none">
-          <path d="M60 20V280M500 20V280"/>
-          <path d="M60 40L500 90M500 90L60 140" stroke-width="2"/>
-          <path d="M60 110L290 136" stroke-width="2" stroke-dasharray="6 6"/>
-          <path d="M60 190L500 240" stroke-width="2"/>
-        </g>
-        <path d="M280 126l20 20m0-20l-20 20" stroke="var(--bad)" stroke-width="4"/>
-        <g fill="var(--data)" stroke="#141414" stroke-width="2">
-          <rect x="250" y="51" width="50" height="28"/><rect x="300" y="205" width="50" height="28"/>
-        </g>
-        <rect x="200" y="106" width="36" height="20" rx="10" fill="var(--ink)"/>
-      </svg>
+  <section class="top">
+    <canvas class="net" aria-hidden="true"></canvas>
+    <div>
+      <h1>Projects</h1>
+      <p class="tagline">Topics explained through things you can play with.</p>
+      <p>Click anywhere in the background to send some packets.</p>
+      <a class="btn main" href="#topics">See the topics</a>
+    </div>
+  </section>
+  <section class="band" id="topics">
+    <h2>Topics</h2>
+    <div class="accordion">
+      <article class="panel open">
+        <canvas data-art="ladder" aria-hidden="true"></canvas>
+        <div class="panel-body">
+          <h3 style="font-size:40px;color:var(--pink)">Networks</h3>
+          <p>How computers talk to each other, and what happens when the wires let them down.</p>
+          <p><a class="btn main" href="networks/">Explore Networks</a> <a class="btn" href="networks/essays/tcp/">Start with TCP</a></p>
+        </div>
+      </article>
     </div>
   </section>
 </main>
-<footer>Made by Varidhi Jain</footer>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="shared/site.js"></script>
 </body>
 </html>
