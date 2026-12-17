@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networks</title>
+<meta name="description" content="Computer networks through playable essays, games and knowledge maps.">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  .kind { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 8px 48px; padding-block: 28px; border-top: 2px solid var(--ink); }
+  .kind ul { list-style: none; margin: 0; padding: 0; }
+  .kind li a { font-size: 24px; font-weight: 500; }
+  .kind li p, .none { color: var(--soft); margin: 4px 0 0; }
+  @media (max-width: 700px) { .kind { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<nav class="crumbs"><a href="../">Projects</a> / Networks</nav>
+<main>
+  <header class="band plane">
+    <h1>Networks</h1>
+    <p>How computers talk to each other, one idea at a time. Read the essays, play the games, or use the maps to see how it all connects.</p>
+  </header>
+  <div class="band">
+    <section class="kind">
+      <h2>Playable essays</h2>
+      <ul>
+        <!-- One <li> per essay -->
+        <li><a href="essays/tcp/">TCP</a><p>How to deliver data perfectly over a network that loses it.</p></li>
+      </ul>
+    </section>
+    <section class="kind">
+      <h2>Games</h2>
+      <p class="none">None yet.</p>
+    </section>
+    <section class="kind">
+      <h2>Knowledge maps</h2>
+      <p class="none">None yet.</p>
+    </section>
+  </div>
+</main>
+<footer>Made by Varidhi Jain</footer>
+</body>
+</html>

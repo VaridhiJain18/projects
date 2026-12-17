@@ -1,0 +1,24 @@
+/* Layout for playable essays: prose, then a toy, with questions in between. */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.lede { font-size: 20px; line-height: 1.5; }
+.contents { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0; list-style: none; font-size: 15px; }
+.contents a { display: inline-block; padding: 8px 0; }
+
+.toy { background: var(--plane); padding: clamp(16px, 3vw, 32px); margin-block: 28px; }
+.plane .toy, .hero .toy { margin-block: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block: 12px; }
+.knobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 28px; margin-block: 12px; }
+.knobs label span { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px; }
+.say { min-height: 3.2em; margin: 12px 0 0; font-weight: 500; }
+.small { font-size: 15px; color: var(--soft); }
+
+.ask { border: 0; border-top: 2px solid var(--ink); padding: 0; margin: 36px auto; }
+.ask legend { float: left; width: 100%; padding: 14px 0 12px; font-size: 20px; font-weight: 500; line-height: 1.35; max-width: 60ch; }
+.ask .opts { clear: both; display: flex; flex-wrap: wrap; gap: 10px; }
+.ask .opts button { text-align: left; }
+.ask button.right { background: var(--data); color: var(--on-data); border-color: var(--on-data); opacity: 1; }
+.ask button.wrong { text-decoration: line-through; }
+.ask output { display: block; margin-top: 14px; max-width: 66ch; }
+
+@media (max-width: 800px) { .hero { grid-template-columns: minmax(0, 1fr); } }

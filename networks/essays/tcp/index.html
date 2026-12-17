@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP</title>
+<meta name="description" content="A playable essay on TCP: sequence numbers, ACKs, the handshake, retransmission and timeouts.">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="tcp.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../../">Projects</a> / <a href="../../">Networks</a> / TCP</nav>
+<main>
+
+<header class="band">
+  <div class="hero">
+    <div>
+      <h1>TCP</h1>
+      <p class="lede">The internet loses your data. It also delivers it late, and in the wrong order. Yet web pages load without missing letters.</p>
+      <p>TCP, the Transmission Control Protocol, is the reason. It runs only on the two computers at the ends, and repairs whatever the network in between gets wrong.</p>
+      <p>Here is the network without it. Send the message a few times.</p>
+    </div>
+    <div class="toy">
+      <svg id="raw" role="img" aria-label="Letters travelling from sender to receiver. Some are lost and some arrive out of order."></svg>
+      <p class="small" style="margin:8px 0 0">What the receiver reads</p>
+      <p id="rawOut" aria-live="polite"></p>
+      <div class="knobs"><label><span>Chance of losing each letter <b id="lossV"></b></span><input id="loss" type="range" min="0" max="60" step="5" value="20"></label></div>
+      <div class="row"><button class="main" id="rawGo">Send again</button></div>
+    </div>
+  </div>
+  <ul class="contents" style="margin-top:28px">
+    <li><a href="#numbers">Number the bytes</a></li><li><a href="#hello">Say hello</a></li><li><a href="#loss-lab">Lose a packet</a></li>
+    <li><a href="#timeout">Pick a timeout</a></li><li><a href="#bye">Say goodbye</a></li><li><a href="#check">Check yourself</a></li>
+  </ul>
+</header>
+
+<section class="band plane" id="numbers">
+  <h2>Number the bytes</h2>
+  <p>Suppose you post a long letter as separate postcards. You would number them, so your friend could put them in order and spot a missing one. TCP does the same, but it numbers <b>bytes</b>, not packets.</p>
+  <p>Your data is one long row of bytes. TCP cuts it into <b>segments</b>. Each segment carries a <b>sequence number</b>: the position of its first byte. The receiver answers with an <b>ACK number</b>: the next byte it is waiting for.</p>
+  <p>Change the sizes, then pick a segment.</p>
+  <div>
+    <div class="knobs">
+      <label><span>Data to send <b id="sizeV"></b></span><input id="size" type="range" min="2000" max="8000" step="500" value="5000"></label>
+      <label><span>Most bytes per segment (MSS) <b id="mssV"></b></span><input id="mss" type="range" min="1000" max="1460" step="20" value="1000"></label>
+    </div>
+    <div class="bytes" id="bytes" role="group" aria-label="Segments, labelled by sequence number"></div>
+    <dl class="facts">
+      <div><dt>Sequence number</dt><dd id="fSeq"></dd></div>
+      <div><dt>Bytes inside</dt><dd id="fLen"></dd></div>
+      <div><dt>ACK sent back</dt><dd id="fAck"></dd></div>
+    </dl>
+    <p class="small" style="margin-top:16px">The ACK shown assumes everything earlier has arrived. Numbering starts at 0 here; real connections start somewhere random, as you will see next.</p>
+  </div>
+  <fieldset class="ask">
+    <legend>A segment has sequence number 3000 and carries 500 bytes. All earlier bytes have arrived. Which ACK comes back?</legend>
+    <div class="opts">
+      <button data-why="3000 is the first byte of this segment, and it has just arrived. The ACK names the next byte wanted.">3000</button>
+      <button data-why="Byte 3499 is the last one received. The ACK is one further on, because it names the byte wanted next.">3499</button>
+      <button data-ok data-why="Bytes 3000 to 3499 are in, so the receiver asks for byte 3500.">3500</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="hello">
+  <h2>Say hello</h2>
+  <p>Before any data moves, both sides must agree on where their numbering starts. Data flows both ways, so there are two starting numbers: one picked by the client, one by the server.</p>
+  <p>Three messages are enough. Step through them.</p>
+  <div class="toy">
+    <svg id="shake" role="img" aria-label="Three-way handshake between client and server"></svg>
+    <p class="say" id="shakeSay" aria-live="polite"></p>
+    <div class="row"><button id="shakeBack">Back</button><button class="main" id="shakeNext">Next message</button><button id="shakeNew">New random numbers</button></div>
+  </div>
+  <p>The messages are called <b>SYN</b>, <b>SYN-ACK</b> and <b>ACK</b>. A SYN carries no data, but it uses up one sequence number. That is why each reply is the starting number plus one: it proves the SYN was received.</p>
+  <fieldset class="ask">
+    <legend>Why not stop after two messages?</legend>
+    <div class="opts">
+      <button data-ok data-why="After two messages the client knows both directions work. The server only knows that it sent a reply, not that the reply arrived.">The server would not know its number arrived</button>
+      <button data-why="The client's number was already confirmed by the second message. It is the server's number that still needs confirming.">The client would not know its number arrived</button>
+      <button data-why="The third message may carry data, but that is a bonus and not the reason for it.">The client needs a message to carry its data</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="loss-lab">
+  <h2>Lose a packet</h2>
+  <p>Now the heart of TCP. The sender has 8,000 bytes to deliver in eight segments. It sends several before hearing back, up to a limit called the <b>window</b>.</p>
+  <p>Time runs down the diagram. Yellow boxes are data, and dark pills are ACKs. <b>Click anything in flight to destroy it.</b></p>
+  <div class="toy">
+    <div class="row" id="presets" role="group" aria-label="Scenarios">
+      <button data-p="none" aria-pressed="true">No loss</button><button data-p="data">Lose one segment</button><button data-p="ack">Lose one ACK</button><button data-p="two">Lose two segments</button>
+    </div>
+    <div class="lab">
+      <div>
+        <div id="ladderBox" tabindex="0" role="region" aria-label="Timeline of packets, scrollable"><svg id="ladder" role="img" aria-label="Packets between sender and receiver over time"></svg></div>
+        <div class="row"><button class="main" id="play">Play</button><button id="stepB">Next event</button><button id="dropB">Destroy newest packet</button><button id="again">Restart</button></div>
+      </div>
+      <div>
+        <p class="small" style="margin:0">Sender: yellow is acknowledged, underline is the window</p>
+        <div class="slots" id="sendSlots"></div>
+        <p class="small" style="margin:0">Receiver: yellow is ready for the app, dashed is waiting for a gap to fill</p>
+        <div class="slots" id="recvSlots"></div>
+        <p class="say" id="labSay" style="min-height:5em"></p>
+        <div class="knobs">
+          <label><span>Window <b id="winV"></b></span><input id="win" type="range" min="1" max="8" value="5"></label>
+          <label><span>Speed <b id="spdV"></b></span><input id="spd" type="range" min="0.25" max="2" step="0.25" value="0.75"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="fast" checked> Fast retransmit</label>
+        <h3 style="margin:16px 0 4px">Finished runs</h3>
+        <ol id="runs"></ol><p class="small" id="noRuns">Finish a run to compare times here.</p>
+      </div>
+    </div>
+  </div>
+  <p class="small">Simplified: the timeout is fixed at 3.5 s, the round trip takes 2 s, and every segment gets its own ACK at once. Real receivers often wait briefly so that one ACK can cover two segments.</p>
+
+  <h3>Two ways to notice a loss</h3>
+  <p>The network never announces that it lost something, so the sender has to work it out.</p>
+  <p><b>The timer.</b> The sender runs one timer, for its oldest unacknowledged segment. If the timer runs out, it sends that segment again. This always works, but it is slow.</p>
+  <p><b>Duplicate ACKs.</b> When later segments arrive past a gap, the receiver keeps repeating the same ACK. One repeat might just mean packets swapped places. After three repeats (four identical ACKs in total) the sender resends at once. This is <b>fast retransmit</b>.</p>
+
+  <fieldset class="ask">
+    <legend>Try “Lose one ACK”. Why is nothing sent again?</legend>
+    <div class="opts">
+      <button data-why="The receiver never finds out that its ACK was lost, so it has no reason to send another copy.">The receiver resends the ACK</button>
+      <button data-ok data-why="ACKs are cumulative. ACK 3000 means every byte before 3000 has arrived, so it also does the job of the missing ACK 2000.">A later ACK covers the missing one</button>
+      <button data-why="The timer is running. It is simply restarted when the next ACK arrives, before it can run out.">The sender has no timer for it</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Choose “Lose one segment” and set the window to 3. Fast retransmit is on, so why does the sender still wait for the timeout?</legend>
+    <div class="opts">
+      <button data-ok data-why="Each duplicate ACK is triggered by a segment arriving after the gap. With a window of 3, only two such segments can be sent, so a third duplicate never comes. Try a window of 4.">Too few segments arrive after the gap</button>
+      <button data-why="The receiver does answer every early segment with a duplicate ACK. Count how many you see.">The receiver stops sending ACKs</button>
+      <button data-why="The timeout here is always 3.5 s, whatever the window.">A small window makes the timeout shorter</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band plane" id="timeout">
+  <h2>Pick a timeout</h2>
+  <p>How long should the sender wait before giving up on an ACK? Too short, and it resends segments that were only slow. Too long, and every real loss stalls the connection.</p>
+  <p>The right answer depends on the <b>round-trip time</b> (RTT), and that keeps changing. So TCP measures it. It tracks a smoothed average, and how far measurements usually stray from that average:</p>
+  <div class="formula">
+    average = 7/8 × old average + 1/8 × new measurement<br>
+    spread = 3/4 × old spread + 1/4 × distance from the average<br>
+    <b>timeout = average + 4 × spread</b>
+  </div>
+  <p>Adjust the network and the safety margin. Each dot is one measured round trip.</p>
+  <div>
+    <svg id="rtt" role="img" aria-label="Measured round-trip times with TCP's average and timeout"></svg>
+    <div class="knobs">
+      <label><span>How unsteady the network is <b id="jitV"></b></span><input id="jit" type="range" min="0" max="100" step="5" value="35"></label>
+      <label><span>Safety margin, × spread <b id="marV"></b></span><input id="mar" type="range" min="0" max="8" step="0.5" value="4"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="shift"> Route gets 120 ms slower halfway through</label>
+    <dl class="facts">
+      <div><dt>False alarms, of 60</dt><dd id="fFalse"></dd></div>
+      <div><dt>Average gap from reply to timeout</dt><dd id="fWait"></dd></div>
+    </dl>
+  </div>
+  <fieldset class="ask">
+    <legend>The network becomes less steady, but its average RTT stays the same. What should happen to the timeout?</legend>
+    <div class="opts">
+      <button data-why="The average alone is not enough. With wild swings, many normal replies arrive well after the average.">Stay the same</button>
+      <button data-ok data-why="More spread means more late but healthy replies, so TCP leaves more room. Move the first slider and watch the timeout line climb.">Get longer</button>
+      <button data-why="A shorter timeout would set off even more false alarms.">Get shorter</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="bye">
+  <h2>Say goodbye</h2>
+  <p>Each direction of a connection closes separately. A <b>FIN</b> means “I have nothing more to send”. It does not mean “I have stopped listening”.</p>
+  <div class="toy">
+    <svg id="close" role="img" aria-label="Closing a TCP connection"></svg>
+    <p class="say" id="closeSay" aria-live="polite"></p>
+    <div class="row"><button id="closeBack">Back</button><button class="main" id="closeNext">Next message</button></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>The receiver has bytes 0 to 999 and 2000 to 3999. Which ACK does it send?</legend>
+    <div class="opts">
+      <button data-ok data-why="The ACK always names the first missing byte, however much has arrived beyond it.">1000</button>
+      <button data-why="Bytes 1000 to 1999 are still missing. ACK 2000 would claim they had arrived.">2000</button>
+      <button data-why="ACK 4000 would claim that every byte before 4000 had arrived, and there is a gap.">4000</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>The missing bytes 1000 to 1999 now arrive. What is the next ACK?</legend>
+    <div class="opts">
+      <button data-why="That would be right if the receiver had thrown away the early segments. This one kept them.">2000</button>
+      <button data-why="Bytes 2000 to 3999 were already waiting, so the receiver can skip past all of them.">3000</button>
+      <button data-ok data-why="The gap is filled and bytes 0 to 3999 are complete, so one ACK covers everything.">4000</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>The very last segment of a transfer is lost. How does the sender find out?</legend>
+    <div class="opts">
+      <button data-why="Duplicate ACKs need later segments to arrive past the gap. After the last segment there are none.">Three duplicate ACKs</button>
+      <button data-ok data-why="Nothing follows the last segment, so there are no duplicate ACKs. The timer is the only clue left.">The timeout</button>
+      <button data-why="Routers drop packets silently. TCP relies on the two ends alone.">A router reports it</button>
+    </div>
+  </fieldset>
+  <h3 style="margin-top:40px">What this essay leaves out</h3>
+  <p>Here you set the window by hand. Real TCP adjusts it constantly. <b>Flow control</b> keeps the sender from overwhelming the receiver, and <b>congestion control</b> keeps everyone together from overwhelming the network.</p>
+  <p class="small">For the exact rules, see <a href="https://www.rfc-editor.org/rfc/rfc9293">RFC 9293</a> (TCP), <a href="https://www.rfc-editor.org/rfc/rfc6298">RFC 6298</a> (the timeout) and <a href="https://www.rfc-editor.org/rfc/rfc5681">RFC 5681</a> (fast retransmit and congestion control).</p>
+  <p><a href="../../">Back to Networks</a></p>
+</section>
+</main>
+<footer>Made by Varidhi Jain</footer>
+<script src="../../../shared/essay.js"></script>
+<script src="sim.js"></script>
+<script src="tcp.js"></script>
+</body>
+</html>

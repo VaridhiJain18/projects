@@ -1,0 +1,33 @@
+svg text { font: 14px "Hanken Grotesk", system-ui, sans-serif; fill: var(--ink); }
+svg .b { font-weight: 700; }
+svg .on { fill: var(--on-data); }
+.wire { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.wire.lost { stroke: var(--bad); stroke-dasharray: 5 5; }
+.axis { stroke: var(--ink); stroke-width: 3; }
+.cross { stroke: var(--bad); stroke-width: 3.5; }
+.pkt { fill: var(--data); stroke: var(--on-data); stroke-width: 1.5; }
+.ackpkt { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; }
+
+#rawOut { font-size: 24px; font-weight: 700; letter-spacing: .12em; min-height: 1.6em; overflow-wrap: anywhere; margin: 0; }
+
+.bytes { display: flex; margin-block: 16px; }
+.bytes button { padding: 14px 2px; min-width: 38px; font-size: 14px; background: var(--data); color: var(--on-data); border-color: var(--on-data); margin-right: -1.5px; }
+.bytes button:hover:not(:disabled) { background: var(--data); text-decoration: underline; }
+.bytes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px 24px; margin: 0; }
+.facts dt { font-size: 15px; color: var(--soft); }
+.facts dd { margin: 0; font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; }
+#ladderBox { height: 470px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); }
+#ladder { cursor: crosshair; touch-action: pan-y; }
+.slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin: 4px 0 16px; }
+.slots span { text-align: center; font-size: 13px; padding: 8px 0; border: 1.5px solid var(--line); color: var(--soft); }
+.slots .fly { border-color: var(--ink); color: var(--ink); }
+.slots .hold { border: 1.5px dashed var(--ink); color: var(--ink); background: var(--bg); }
+.slots .ok { background: var(--data); border-color: var(--on-data); color: var(--on-data); }
+.slots .in { box-shadow: 0 5px 0 var(--ink); }
+#runs { margin: 0; padding-left: 1.3em; font-size: 15px; }
+
+.formula { overflow-x: auto; padding: 16px 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } #ladderBox { height: 400px; } }
