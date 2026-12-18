@@ -31,12 +31,12 @@ const IDEAS = {
   ttl: ["net", "TTL", "Time To Live: a countdown of hops. At zero, the packet is dropped.", E + "ip/#trace", "See the hops"],
   trace: ["net", "Traceroute", "A tool that makes each router along the way reveal itself.", E + "ip/#trace", "Run a traceroute"],
 
-  arp: ["link", "ARP", "The Address Resolution Protocol: asks everyone on the link who has an IP address.", L + "link/", "See the link layer"],
-  mac: ["link", "MAC addresses", "A hardware address, used only to reach the next device on the same link.", L + "link/", "See the link layer"],
-  frames: ["link", "Ethernet frames", "The wrapper that carries a packet across one link.", L + "link/", "See the link layer"],
-  err: ["link", "Error detection", "Extra bits that reveal when others were flipped on the way.", L + "link/#parity", "Flip some bits"],
-  sw: ["link", "Switches", "A box that joins the devices on one network and learns where each one is.", L + "link/", "See the link layer"],
-  share: ["link", "Sharing a channel", "Taking turns on one wire or radio channel, without a referee.", L + "link/", "See the link layer"],
+  arp: ["link", "ARP", "The Address Resolution Protocol: asks everyone on the link who has an IP address.", E + "ethernet/#arp", "Ask who has it"],
+  mac: ["link", "MAC addresses", "A hardware address, used only to reach the next device on the same link.", E + "ethernet/", "Follow them hop by hop"],
+  frames: ["link", "Ethernet frames", "The wrapper that carries a packet across one link.", E + "ethernet/", "Open the Ethernet essay"],
+  err: ["link", "Error detection", "Extra bits that reveal when others were flipped on the way.", E + "ethernet/#crc", "Flip some bits"],
+  sw: ["link", "Switches", "A box that joins the devices on one network and learns where each one is.", E + "ethernet/#switch", "Teach a switch"],
+  share: ["link", "Sharing a channel", "Taking turns on one wire or radio channel, without a referee.", E + "ethernet/#share", "Watch them clash"],
 
   signals: ["phy", "Signals", "Bits turned into voltages, light or radio waves.", L + "physical/", "See the physical layer"],
   noise: ["phy", "Noise", "Interference that can turn a 1 into a 0.", L + "physical/", "Read bits through noise"],

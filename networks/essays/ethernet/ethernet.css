@@ -1,0 +1,72 @@
+#home h1 { font-size: clamp(70px, 11vw, 150px); }
+.verdict { font: 700 21px/1.3 var(--display); font-stretch: 88%; min-height: 2.6em; margin: 16px 0 0; color: var(--mint); max-width: 60ch; }
+.verdict.warn { color: var(--bad); }
+.toy .small { margin: 12px 0 6px; }
+
+/* Hop by hop */
+.path { display: flex; align-items: center; margin-bottom: 18px; }
+.path i { flex: 1; height: 4px; background: var(--line); transition: background-color .3s; }
+.path i.on { background: var(--mint); }
+.path span { flex: none; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--line); font-size: 14.5px; font-weight: 600; transition: border-color .3s, color .3s; }
+.path span.on { border-color: var(--mint); color: var(--mint); }
+.frame { border: 2px solid var(--pink); border-radius: 16px; padding: 14px 16px; }
+.frame p { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; color: var(--pink); }
+.inner { margin-top: 12px; border-radius: 10px; padding: 12px 14px; background: color-mix(in srgb, var(--l-net) 18%, var(--bg)); }
+.inner p { color: var(--l-net); }
+.addr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.addr span { font-size: 14px; color: var(--soft); }
+.addr b { display: block; color: var(--ink); font: 700 19px/1.3 var(--display); font-stretch: 84%; font-variant-numeric: tabular-nums; }
+@keyframes swap { from { opacity: 0; translate: 0 -10px; } }
+@media (prefers-reduced-motion: no-preference) { .addr b.new { animation: swap .4s var(--ease); } }
+.hero .say { min-height: 4.8em; }
+
+/* A small network: one switch, four devices */
+.lan { position: relative; margin: 18px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 10px; }
+.hub { grid-column: 1 / -1; text-align: center; padding: 12px; border-radius: 12px; background: var(--mauve); color: #fff; font-weight: 700; }
+.lan .wire { justify-self: center; width: 3px; height: 54px; background: var(--line); }
+.host { min-height: 92px; padding: 10px 4px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--plane); color: var(--ink); text-align: center; font-size: 15px; line-height: 1.35; }
+.plane .host { background: var(--plane); }
+.host b, .host span, .host em { display: block; }
+.host span { font-size: 13px; font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
+.host em { font-style: normal; font-size: 13px; font-weight: 700; min-height: 1.4em; color: var(--mint); }
+.host em.no { color: var(--soft); }
+button.host { border-color: var(--pink); }
+button.host:hover:not(:disabled), button.host.from { background: var(--mauve); color: #fff; }
+button.host:hover span, button.host.from span, button.host:hover em, button.host.from em { color: #fff; }
+.mote { position: absolute; z-index: 3; left: 0; top: 0; width: 26px; height: 17px; margin: -8px 0 0 -13px; border-radius: 5px; background: var(--c); pointer-events: none; }
+.table ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-height: 42px; }
+.table li { padding: 7px 14px; border-radius: 10px; border: 1px solid var(--line); border-left: 4px solid var(--pink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.table li.none { border-left-color: var(--line); color: var(--soft); }
+
+/* Sharing */
+.lanes { display: grid; gap: 18px; margin-top: 14px; }
+.lane-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; font-weight: 600; }
+.lane-head b { flex: none; font: 800 22px/1.1 var(--display); color: var(--blush); }
+.lane svg { width: 100%; border-radius: 8px; background: var(--plane); margin-top: 6px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; color: var(--soft); max-width: none; margin: 10px 0 0; }
+.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--k); margin-right: 8px; }
+
+/* CRC */
+.bitsrow { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; max-width: 600px; }
+.bitsrow button, .bitsrow b { display: grid; place-items: center; min-height: 46px; padding: 0; border: 1.5px solid var(--line); border-radius: 8px; font: 700 20px/1 var(--display); color: var(--ink); background: var(--bg); }
+.bitsrow .c { border-color: var(--pink); border-style: dashed; color: var(--pink); }
+.bitsrow button.flipped { background: var(--bad) !important; border: 1.5px solid var(--bad); color: var(--on-data) !important; }
+.judges { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; max-width: 600px; }
+.judges div { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 16px; font-size: 15px; }
+.judges b { display: block; font: 800 24px/1.2 var(--display); color: var(--mint); }
+.judges b.bad { color: var(--bad); }
+details { margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; padding: 10px 0; color: var(--pink); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+pre { margin: 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font: 16px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-x: auto; }
+
+@media (max-width: 800px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .path span { padding: 7px 7px; font-size: 13px; }
+  .lan { gap: 0 6px; }
+  .host { font-size: 13.5px; border-radius: 12px; }
+  .host span, .host em { font-size: 12px; }
+  .bitsrow { gap: 3px; }
+  .judges div { padding: 10px 12px; }
+  .addr b { font-size: 16.5px; }
+}

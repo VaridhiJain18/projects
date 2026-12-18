@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-link">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethernet and the link layer</title>
+<meta name="description" content="A playable essay on the link layer: MAC addresses, ARP, switches, sharing one channel, and catching damaged bits with a CRC.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="ethernet.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections">
+    <a href="#arp">ARP</a><a href="#switch">Switches</a><a href="#share">Sharing</a><a href="#crc">CRC</a><a href="#check">Quiz</a>
+  </nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/link/">Link layer</a> / Playable essay</p>
+      <h1>Ethernet</h1>
+      <p class="tagline">Ethernet carries data one hop, between devices on the same network.</p>
+      <p>A journey across the internet is many short hops. For each one, the packet is wrapped in a fresh <b>frame</b>, with the hardware addresses of the two devices on that hop. These are called <b>MAC</b> addresses, for Media Access Control.</p>
+      <p>Follow a packet and watch which addresses change.</p>
+    </div>
+    <div class="toy">
+      <div class="path" id="path" aria-hidden="true"></div>
+      <div class="frame">
+        <p>Frame, replaced at every hop</p>
+        <div class="addr"><span>From MAC <b id="fromMac"></b></span><span>To MAC <b id="toMac"></b></span></div>
+        <div class="inner">
+          <p>IP packet, the same all the way</p>
+          <div class="addr"><span>From IP <b>192.0.2.10</b></span><span>To IP <b>198.51.100.7</b></span></div>
+        </div>
+      </div>
+      <p class="say" id="hopSay" aria-live="polite"></p>
+      <div class="row"><button type="button" class="main" id="hop">Next hop</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="arp">
+  <h2>Who has this address?</h2>
+  <p>Your laptop knows the printer’s IP address, but a frame needs a MAC address. So it asks the whole network, out loud: “Who has 192.168.1.30?” That is <b>ARP</b>, the Address Resolution Protocol.</p>
+  <div class="toy">
+    <p class="small">You are the laptop. Send something to</p>
+    <div class="row" id="arpTo" role="group" aria-label="Send to">
+      <button type="button" data-to="1">The phone</button>
+      <button type="button" data-to="2">The printer</button>
+      <button type="button" data-to="3" data-far>A website far away</button>
+    </div>
+    <div class="lan" id="arpLan"></div>
+    <div class="table"><p class="small">What your laptop has noted down</p><ul id="arpTable"></ul></div>
+    <p class="verdict" id="arpSay" aria-live="polite"></p>
+    <div class="row"><button type="button" id="arpReset">Forget it all</button></div>
+  </div>
+  <p>The website is the interesting one. Its MAC address would be no use to you, because it isn’t on your network. The laptop compares the address with its own <a href="../ip/">subnet</a>, sees that it is elsewhere, and hands the packet to the router.</p>
+  <p class="small">MAC addresses are written short here, by their last two pieces. A full one has six, such as 00:00:5E:00:53:30. Notes are thrown away after a while, in case devices change.</p>
+</section>
+
+<section class="band" id="switch">
+  <h2>A box that learns</h2>
+  <p>A <b>switch</b> joins the devices on a network. Nobody tells it what is plugged in where. It works that out by reading the “from” address on every frame that comes in.</p>
+  <p>Click a device to send, then another to receive.</p>
+  <div class="toy">
+    <div class="lan" id="swLan"></div>
+    <div class="table"><p class="small">What the switch has learnt</p><ul id="swTable"></ul></div>
+    <p class="verdict" id="swSay" aria-live="polite"></p>
+    <div class="row"><button type="button" id="swReset">Restart the switch</button><span class="small" id="swCount"></span></div>
+  </div>
+  <fieldset class="ask">
+    <legend>A switch gets a frame for a MAC address it has never seen. What does it do?</legend>
+    <div class="opts">
+      <button type="button" data-why="That would break things for every quiet device. It would never get its first frame.">Throws the frame away</button>
+      <button type="button" data-ok data-why="Somebody out there may own the address. The rest ignore the frame, and the owner’s reply teaches the switch where it is.">Sends it out of every other port</button>
+      <button type="button" data-why="Switches don’t ask. They only learn from the frames that pass through.">Asks the devices who owns it</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band plane" id="share">
+  <h2>Everyone on one channel</h2>
+  <p>With a switch, each device has a cable to itself. In the air, or on the single shared cable of early Ethernet, everyone uses the same channel. If two talk at once, both messages are ruined.</p>
+  <p>There is no referee. Here are three sets of manners, in order of politeness. Each row is one device.</p>
+  <div class="toy">
+    <div class="knobs">
+      <label><span>Devices <b id="devV"></b></span><input type="range" id="dev" min="2" max="10" step="1" value="3"></label>
+      <label><span>Eagerness to talk <b id="eagerV"></b></span><input type="range" id="eager" min="1" max="30" step="1" value="12"></label>
+    </div>
+    <div class="row"><button type="button" class="main" id="shareGo">Run it again</button></div>
+    <p class="key"><span style="--k:var(--mint)">Got through</span><span style="--k:var(--bad)">Clash</span></p>
+    <div class="lanes" id="lanes"></div>
+    <p class="verdict" id="shareSay" aria-live="polite"></p>
+  </div>
+  <p>CSMA stands for carrier-sense multiple access: listen for a signal, then share. The CD is for collision detection.</p>
+  <p>After a clash, each device waits a random time before trying again, or they would clash forever. In Ethernet the range doubles after each clash in a row, so a busy channel calms itself down. This is called <b>backoff</b>.</p>
+  <p>Wi-Fi can’t do the last trick, since a radio can hardly hear others while it is sending. It tries harder to avoid clashes in the first place, and expects a short “got it” after each frame.</p>
+  <p class="small">In the model, every device always has something to send. A message lasts ten ticks, and takes one tick to be heard by the others. The percentages come from 20,000 ticks, of which the picture shows the first 150.</p>
+  <fieldset class="ask">
+    <legend>More devices join the channel. To keep things flowing, each should be…</legend>
+    <div class="opts">
+      <button type="button" data-why="Then more of them talk at the same moment, and more is ruined. Try both sliders above.">More eager, to get a turn</button>
+      <button type="button" data-ok data-why="The total amount of talking is what matters. With more devices, each must hold back more.">Less eager</button>
+      <button type="button" data-why="The chance of two starting together grows with the number of devices.">Just as eager as before</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="crc">
+  <h2>Catch the damage</h2>
+  <p>Every Ethernet frame ends with a <b>CRC</b>, a cyclic redundancy check. The sender treats the data as one long number and adds a few bits so that it divides exactly by a number both sides know. If the receiver’s division leaves a remainder, something was flipped on the way.</p>
+  <p>It is division without carrying: subtracting is simply “same or different”, or XOR. Here both sides divide by 10011.</p>
+  <div class="toy">
+    <p class="small">What the sender has to send. Click bits to change the data.</p>
+    <div class="bitsrow" id="dataBits"></div>
+    <p class="small">What arrives. Click bits to flip them, as noise would.</p>
+    <div class="bitsrow" id="gotBits"></div>
+    <div class="judges">
+      <div><span>One parity bit</span><b id="parity"></b></div>
+      <div><span>CRC</span><b id="crcV"></b></div>
+    </div>
+    <p class="verdict" id="crcSay" aria-live="polite"></p>
+    <div class="row"><button type="button" data-flip="2">Flip two</button><button type="button" data-flip="burst">Flip a burst</button><button type="button" data-flip="fool">Fool the CRC</button><button type="button" data-flip="none">Undo flips</button></div>
+    <details><summary>Show both divisions</summary>
+      <div class="pair"><div><p class="small">The sender divides the data with 0000 added</p><pre id="divA"></pre></div><div><p class="small">The receiver divides what arrived</p><pre id="divB"></pre></div></div>
+    </details>
+  </div>
+  <p>This one adds 4 bits. Ethernet’s adds 32, which catches every burst of damage up to 32 bits long, and misses only about one in four billion of the longer ones.</p>
+  <p>A damaged frame is dropped without a word. Ethernet doesn’t ask for another. If the data matters, <a href="../tcp/">TCP</a> will notice the gap.</p>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>You open a website on the other side of the world. Whose MAC address does your laptop put in “To”?</legend>
+    <div class="opts">
+      <button type="button" data-why="That address only means something on the web server’s own network, and your laptop never learns it.">The web server’s</button>
+      <button type="button" data-ok data-why="The first hop ends at your router, so the frame is addressed to it. The packet inside is addressed to the server.">Your router’s</button>
+      <button type="button" data-why="A switch passes frames along without being the one they are addressed to.">The switch’s</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Which of these reaches every device on your network?</legend>
+    <div class="opts">
+      <button type="button" data-ok data-why="Nobody knows yet who owns the address, so the question is addressed to all.">An ARP question</button>
+      <button type="button" data-why="The asker’s MAC address was in the question, so the answer goes straight back to it.">An ARP answer</button>
+      <button type="button" data-why="Once the switch has learnt where the printer is, only the printer gets it.">A file sent to a printer the switch knows</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Two bits of a frame are flipped. Which check is sure to miss it?</legend>
+    <div class="opts">
+      <button type="button" data-ok data-why="Two flips bring the number of 1s back to even, or odd, as it was. Parity only notices an odd number of flips.">A single parity bit</button>
+      <button type="button" data-why="Ethernet’s CRC catches any two flips in a normal frame.">Ethernet’s CRC</button>
+      <button type="button" data-why="One of them catches it every time.">Both</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../../maps/big-picture/">See where it all fits</a><a class="btn" href="../../">Back to Networks</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="ethernet.js"></script>
+</body>
+</html>
