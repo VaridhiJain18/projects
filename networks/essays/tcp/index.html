@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="t-net">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TCP</title>
 <meta name="description" content="A playable essay on TCP: sequence numbers, ACKs, the handshake, retransmission and timeouts.">
-<meta name="theme-color" content="#0c0810">
-<link rel="icon" href="../../../shared/icon.svg">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
 <link rel="stylesheet" href="../../../shared/base.css">
 <link rel="stylesheet" href="../../../shared/essay.css">
 <link rel="stylesheet" href="tcp.css">
 </head>
 <body>
 <header class="nav">
-  <a class="nav-name" href="../../../">Projects</a>
+  <a class="nav-name" href="../../">Networks</a>
   <nav aria-label="Sections">
     <a href="#numbers">Bytes</a><a href="#hello">Hello</a><a href="#loss-lab">Loss</a><a href="#timeout">Timeout</a><a href="#bye">Goodbye</a><a href="#check">Quiz</a>
   </nav>
@@ -24,10 +24,10 @@
   <canvas class="net" aria-hidden="true"></canvas>
   <div class="hero">
     <div>
-      <p class="crumbs"><a href="../../">Networks</a> / Playable essay</p>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/transport/">Transport layer</a> / Playable essay</p>
       <h1>TCP</h1>
-      <p class="tagline">The internet loses your data. TCP gets it there anyway.</p>
-      <p>Packets go missing, arrive late and turn up in the wrong order. Yet web pages load without missing letters. The Transmission Control Protocol is the reason: it runs on the two computers at the ends, and repairs whatever the network in between gets wrong.</p>
+      <p class="tagline">TCP, the Transmission Control Protocol, carries a stream of bytes from one program to another: complete, in order and unharmed.</p>
+      <p>Packets go missing, arrive late and turn up in the wrong order. Yet web pages load without missing letters. TCP is the reason: it runs on the two computers at the ends, and repairs whatever the network in between gets wrong. New to this? <a href="../reliable/">Reliable delivery</a> builds the same ideas up from a single bit.</p>
       <p>Here is the network without it. Send the message a few times.</p>
     </div>
     <div class="toy">
@@ -74,17 +74,17 @@
         <h2>One packet, taken apart</h2>
         <p>Your data never travels bare. Each layer wraps it in a header of its own, and TCP's is the first.</p>
         <ol>
-          <li><strong>TCP header</strong><span>Port numbers for the right program, plus the sequence and ACK numbers.</span></li>
-          <li><strong>IP header</strong><span>The addresses of the two computers, so routers know where to send it.</span></li>
-          <li><strong>Ethernet frame</strong><span>The address of the next device along the way. It is replaced at every hop.</span></li>
+          <li style="--c:var(--l-tr)"><strong>TCP header</strong><span>Port numbers for the right program, plus the sequence and ACK numbers.</span></li>
+          <li style="--c:var(--l-net)"><strong>IP header</strong><span>The addresses of the two computers, so routers know where to send it.</span></li>
+          <li style="--c:var(--l-link)"><strong>Ethernet frame</strong><span>The address of the next device along the way. It is replaced at every hop.</span></li>
         </ol>
       </div>
       <div class="stage" role="img" aria-label="Four stacked layers pulled apart. From top to bottom: your data, TCP header, IP header, Ethernet frame.">
         <div class="plates">
-          <div class="plate"><svg viewBox="0 0 200 200"><path d="M50 55V145M50 100H100M100 55V145M145 95V145M145 62V66"/></svg></div>
-          <div class="plate"><svg viewBox="0 0 200 200"><path d="M25 50H95M110 50H175M25 85H175M25 120H175M25 155H60M75 155H110"/></svg></div>
-          <div class="plate"><svg viewBox="0 0 200 200"><path d="M40 150 85 110 70 60 130 85 160 40"/><circle cx="40" cy="150" r="13"/><circle cx="85" cy="110" r="8"/><circle cx="70" cy="60" r="8"/><circle cx="130" cy="85" r="8"/><circle cx="160" cy="40" r="13"/></svg></div>
-          <div class="plate"><svg viewBox="0 0 200 200"><path d="M20 125H40V75H65V125H80V75H95V125H125V75H140V125H165V75H180"/></svg></div>
+          <div class="plate" style="--c:var(--l-app)"><svg viewBox="0 0 200 200"><path d="M50 55V145M50 100H100M100 55V145M145 95V145M145 62V66"/></svg></div>
+          <div class="plate" style="--c:var(--l-tr)"><svg viewBox="0 0 200 200"><path d="M25 50H95M110 50H175M25 85H175M25 120H175M25 155H60M75 155H110"/></svg></div>
+          <div class="plate" style="--c:var(--l-net)"><svg viewBox="0 0 200 200"><path d="M40 150 85 110 70 60 130 85 160 40"/><circle cx="40" cy="150" r="13"/><circle cx="85" cy="110" r="8"/><circle cx="70" cy="60" r="8"/><circle cx="130" cy="85" r="8"/><circle cx="160" cy="40" r="13"/></svg></div>
+          <div class="plate" style="--c:var(--l-link)"><svg viewBox="0 0 200 200"><path d="M20 125H40V75H65V125H80V75H95V125H125V75H140V125H165V75H180"/></svg></div>
         </div>
         <div aria-hidden="true"><span class="plabel">Your data</span><span class="plabel">TCP header</span><span class="plabel">IP header</span><span class="plabel">Ethernet frame</span></div>
       </div>
@@ -115,7 +115,7 @@
 <section class="band" id="loss-lab">
   <h2>Lose a packet</h2>
   <p>Now the heart of TCP. The sender has 8,000 bytes to deliver in eight segments. It sends several before hearing back, up to a limit called the <b>window</b>.</p>
-  <p>Time runs down the diagram. Pink boxes are data, and mint pills are ACKs. <b>Click anything in flight to destroy it.</b></p>
+  <p>Time runs down the diagram. Blue boxes are data, and mint pills are ACKs. <b>Click anything in flight to destroy it.</b></p>
   <div class="toy">
     <div class="row" id="presets" role="group" aria-label="Scenarios">
       <button data-p="none" aria-pressed="true">No loss</button><button data-p="data">Lose one segment</button><button data-p="ack">Lose one ACK</button><button data-p="two">Lose two segments</button>
@@ -126,7 +126,7 @@
         <div class="row"><button class="main" id="play">Play</button><button id="stepB">Next event</button><button id="dropB">Destroy newest packet</button><button id="again">Restart</button></div>
       </div>
       <div>
-        <p class="small" style="margin:0">Sender: solid pink is acknowledged, underline is the window</p>
+        <p class="small" style="margin:0">Sender: solid blue is acknowledged, underline is the window</p>
         <div class="slots" id="sendSlots"></div>
         <p class="small" style="margin:0">Receiver: solid mint is ready for the app, dashed is waiting for a gap to fill</p>
         <div class="slots recv" id="recvSlots"></div>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reliable delivery</title>
+<meta name="description" content="A playable essay: build reliable data transfer one rule at a time, from one bit between neighbours to a packet crossing the globe.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="reliable.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections">
+    <a href="#build">Build</a><a href="#play">Play</a><a href="#faster">Faster</a><a href="#globe">Globe</a><a href="#who">Who does what</a><a href="#check">Quiz</a>
+  </nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/transport/">Transport layer</a> / Playable essay</p>
+      <h1>Reliable delivery</h1>
+      <p class="tagline">The internet is unreliable. Here is how we get every bit across anyway.</p>
+      <p>On the way, data can be <b class="bad">flipped</b> by noise, <b class="bad">lost</b> in a full router, <b class="bad">repeated</b> or <b class="bad">reordered</b>. Nothing in the middle promises to fix that.</p>
+      <p>So we will build the fix ourselves. Start with the smallest problem there is: one person sending one bit to a neighbour over a single wire. Add one rule at a time, until a packet can cross the globe.</p>
+    </div>
+    <div>
+      <p class="small" style="margin:0 0 10px">The climb. Each step fixes what the last one could not.</p>
+      <ol class="climb">
+        <li style="--i:0"><a href="#build" data-stage="0"><b>1</b>Send one bit</a></li>
+        <li style="--i:1"><a href="#build" data-stage="1"><b>2</b>Spot damage</a></li>
+        <li style="--i:2"><a href="#build" data-stage="2"><b>3</b>Ask for a resend</a></li>
+        <li style="--i:3"><a href="#build" data-stage="3"><b>4</b>Spot repeats</a></li>
+        <li style="--i:4"><a href="#build" data-stage="4"><b>5</b>Recover losses</a></li>
+        <li style="--i:5"><a href="#faster"><b>6</b>Go faster</a></li>
+        <li style="--i:6"><a href="#globe"><b>7</b>Cross the globe</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="build">
+  <h2>Build it, one rule at a time</h2>
+  <p>Six bits, <b>1 0 1 1 0 1</b>, go from a sender (left) to a receiver (right). Time runs downwards. Pick a step, then pick some trouble.</p>
+  <div class="stages" role="group" aria-label="Steps" id="stages"></div>
+  <div class="stage-text">
+    <p class="rule" id="rule"></p>
+    <p id="ruleWhy"></p>
+  </div>
+  <div class="toy" id="builder">
+    <div class="row" role="group" aria-label="Trouble" id="scen"></div>
+    <div class="ladder-box"><svg class="ladder" role="img" aria-label="Messages between sender and receiver over time."></svg></div>
+    <div class="result">
+      <div><p class="small">Sent</p><div class="bits sent"></div></div>
+      <div><p class="small">Receiver kept</p><div class="bits got"></div></div>
+    </div>
+    <p class="verdict" aria-live="polite"></p>
+  </div>
+  <fieldset class="ask">
+    <legend>Replies can be damaged, so the sender sends again to be safe. Why does that force us to number the bits?</legend>
+    <div class="opts">
+      <button data-why="Numbers do not make anything faster here. They solve a confusion.">To send them faster</button>
+      <button data-ok data-why="A resend looks exactly like a new bit. With a number, the receiver sees “#1 again” and drops the copy.">So the receiver can tell a resend from a new bit</button>
+      <button data-why="The check already catches damage. Numbers solve a different problem.">So the receiver can spot damage</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band plane" id="play">
+  <h2>Playground</h2>
+  <p>Switch rules on and off, turn up the trouble, and send. Only with all four rules does every run end with the right six bits.</p>
+  <div class="toy" id="playground">
+    <div class="switches" role="group" aria-label="Rules">
+      <label><input type="checkbox" data-f="check" checked> Check</label>
+      <label><input type="checkbox" data-f="reply" checked> Replies</label>
+      <label><input type="checkbox" data-f="seq" checked> Numbers</label>
+      <label><input type="checkbox" data-f="timer" checked> Timer</label>
+    </div>
+    <div class="knobs">
+      <label><span>Chance of a flip <b id="flipV"></b></span><input id="flip" type="range" min="0" max="40" step="5" value="15"></label>
+      <label><span>Chance of a loss <b id="lossV"></b></span><input id="loss" type="range" min="0" max="40" step="5" value="15"></label>
+    </div>
+    <div class="row"><button class="main" id="playGo">Send 6 bits</button></div>
+    <div class="ladder-box"><svg class="ladder" role="img" aria-label="Messages between sender and receiver over time."></svg></div>
+    <div class="result">
+      <div><p class="small">Sent</p><div class="bits sent"></div></div>
+      <div><p class="small">Receiver kept</p><div class="bits got"></div></div>
+    </div>
+    <p class="verdict" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band" id="faster">
+  <h2>Correct, but slow</h2>
+  <p>Our protocol sends one thing, then waits a full round trip for the reply. Between Singapore and London a round trip takes about 170 milliseconds. One packet of about 1,500 bytes per round trip is under 10 kilobytes a second, however fast the cables are.</p>
+  <div class="vs">
+    <div class="toy"><p class="small">One at a time</p><svg id="slow" role="img" aria-label="One packet in flight, then a wait for its ACK."></svg></div>
+    <div class="toy"><p class="small">Many in flight</p><svg id="fast" role="img" aria-label="Several packets in flight at once, each ACKed in turn."></svg></div>
+  </div>
+  <p>The fix is to keep many packets in flight at once, each with its own number, and repair only the ones that go missing. That is exactly what TCP does.</p>
+  <div class="row"><a class="btn main" href="../tcp/">Play the TCP essay</a></div>
+</section>
+
+<section class="band plane" id="globe">
+  <h2>Across the globe</h2>
+  <p>Now stretch it out. A packet from Singapore to London crosses several links, with routers in between. Each link checks its own hop. Routers only forward, and drop packets when they are overloaded. Who fixes that?</p>
+  <div class="globe-grid">
+    <div class="toy globe-box"><svg id="earth" role="img" aria-label="A globe with a route from Singapore through Mumbai and Marseille to London."></svg></div>
+    <div>
+      <ol class="trip" id="trip"></ol>
+      <div class="row"><button class="main" id="tripGo">Play the trip</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="who">
+  <h2>Who does what</h2>
+  <p>Reliable delivery is not one layer's job. Each layer does a little, and the ends do the rest.</p>
+  <div class="who">
+    <a class="duty" style="--c:var(--l-phy)" href="../../layers/physical/"><span>Physical</span><b>Moves bits</b>and sometimes flips them.</a>
+    <a class="duty" style="--c:var(--l-link)" href="../../layers/link/"><span>Link</span><b>Checks each hop</b>and throws damaged frames away.</a>
+    <a class="duty" style="--c:var(--l-net)" href="../../layers/network/"><span>Network</span><b>Forwards packets</b>on a best-effort basis, and drops them when full.</a>
+    <a class="duty" style="--c:var(--l-tr)" href="../../layers/transport/"><span>Transport</span><b>Repairs everything</b>with numbers, ACKs and timers, at the two ends only.</a>
+  </div>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>Marseille's router drops your packet. Who notices, and sends it again?</legend>
+    <div class="opts">
+      <button data-why="Routers forward and forget. They keep no copy to resend.">Marseille's router</button>
+      <button data-why="London never saw the packet, so it has nothing to say about it.">London, the receiver</button>
+      <button data-ok data-why="Singapore's timer runs out with no ACK, so it sends the packet again.">Singapore, the sender</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Which rule lets the sender recover when a packet vanishes completely?</legend>
+    <div class="opts">
+      <button data-why="A check spots damage. A lost packet never arrives to be checked.">The check</button>
+      <button data-ok data-why="With no reply coming, only the timer tells the sender to try again.">The timer</button>
+      <button data-why="Numbers spot repeats, but cannot make a missing packet come back.">Sequence numbers</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../tcp/">Next: TCP</a><a class="btn" href="../../">Back to Networks</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="reliable.js"></script>
+</body>
+</html>

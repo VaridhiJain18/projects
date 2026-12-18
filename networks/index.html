@@ -1,39 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="t-net">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Networks</title>
-<meta name="description" content="Computer networks through playable essays, games and knowledge maps.">
-<meta name="theme-color" content="#0c0810">
-<link rel="icon" href="../shared/icon.svg">
+<meta name="description" content="Computer networks, layer by layer: playable essays, games and knowledge maps.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../shared/icon-net.svg">
 <link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/essay.css">
+<style>
+  @media (min-width: 801px) { .explode-grid { grid-template-columns: minmax(280px, 1fr) 1.3fr; } }
+  .explode li { padding-left: 14px; border-left: 4px solid var(--c); }
+  .explode li a { font: 700 22px/1.2 var(--display); font-stretch: 86%; color: var(--c); text-decoration: none; }
+  .explode li a:hover { text-decoration: underline; }
+  .explode li span { display: block; font-size: 16px; }
+  .faults { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 32px 0; }
+  .faults div { padding: 18px 20px; border: 2px solid var(--ink); border-radius: 16px; }
+  .faults b { display: block; font: 800 30px/1.1 var(--display); font-stretch: 84%; }
+  .lede { font-size: 21px; line-height: 1.45; }
+  .pop h2 { max-width: 16ch; }
+</style>
 </head>
 <body>
 <header class="nav">
   <a class="nav-name" href="../">Projects</a>
-  <nav aria-label="Pages"><a class="here" href="./" aria-current="page">Networks</a><a href="essays/tcp/">TCP</a></nav>
+  <nav aria-label="Sections"><a href="#layers">Layers</a><a href="#unreliable">Reliability</a><a href="#all">Essays</a></nav>
 </header>
 <main>
-  <section class="top">
-    <canvas class="net" aria-hidden="true"></canvas>
-    <div>
-      <h1>Networks</h1>
-      <p class="tagline">How computers talk to each other, one idea at a time.</p>
-      <p>Read the essays, play the games, or use the maps to see how it all connects.</p>
-      <a class="btn main" href="#all">Pick a way in</a>
+  <section class="portal" data-word="NETWORKS" data-at="2">
+    <div class="portal-sticky">
+      <canvas class="net" aria-hidden="true"></canvas>
+      <svg class="portal-mask" aria-hidden="true"></svg>
+      <div class="portal-copy">
+        <h1 class="sr">Networks</h1>
+        <p class="tagline">How computers talk to each other, one layer at a time.</p>
+        <p class="small">Scroll to dive in</p>
+      </div>
     </div>
   </section>
+
+  <section class="explode" id="layers">
+    <div class="explode-sticky">
+      <div class="explode-grid">
+        <div>
+          <h2>One message, five layers</h2>
+          <p>Sending a message is split into five jobs, stacked as layers. On the way out, each layer wraps the message in a header of its own. Pick a layer to explore it.</p>
+          <ol>
+            <li style="--c:var(--l-app)"><a href="layers/application/">Application</a><span>What programs say to each other. HTTP, DNS.</span></li>
+            <li style="--c:var(--l-tr)"><a href="layers/transport/">Transport</a><span>Which program gets the data, and whether all of it arrives. UDP, TCP.</span></li>
+            <li style="--c:var(--l-net)"><a href="layers/network/">Network</a><span>Which way to go, across many networks. IP, routing.</span></li>
+            <li style="--c:var(--l-link)"><a href="layers/link/">Link</a><span>One hop, between devices that are directly connected. Ethernet, Wi-Fi.</span></li>
+            <li style="--c:var(--l-phy)"><a href="layers/physical/">Physical</a><span>Bits as signals on a wire, a fibre or the air.</span></li>
+          </ol>
+        </div>
+        <div class="stage">
+          <div class="plates" aria-hidden="true">
+            <a class="plate" tabindex="-1" href="layers/application/" style="--c:var(--l-app)"><svg viewBox="0 0 200 200"><rect x="32" y="45" width="136" height="110" rx="16"/><path d="M32 78H168M58 104H142M58 128H112"/></svg></a>
+            <a class="plate" tabindex="-1" href="layers/transport/" style="--c:var(--l-tr)"><svg viewBox="0 0 200 200"><rect x="30" y="60" width="60" height="80" rx="10"/><rect x="110" y="60" width="60" height="80" rx="10"/><path d="M60 85V115M140 85V115"/></svg></a>
+            <a class="plate" tabindex="-1" href="layers/network/" style="--c:var(--l-net)"><svg viewBox="0 0 200 200"><path d="M40 150 85 110 70 60 130 85 160 40"/><circle cx="40" cy="150" r="13"/><circle cx="85" cy="110" r="9"/><circle cx="70" cy="60" r="9"/><circle cx="130" cy="85" r="9"/><circle cx="160" cy="40" r="13"/></svg></a>
+            <a class="plate" tabindex="-1" href="layers/link/" style="--c:var(--l-link)"><svg viewBox="0 0 200 200"><rect x="22" y="78" width="48" height="44" rx="8"/><rect x="130" y="78" width="48" height="44" rx="8"/><path d="M70 100H130"/></svg></a>
+            <a class="plate" tabindex="-1" href="layers/physical/" style="--c:var(--l-phy)"><svg viewBox="0 0 200 200"><path d="M20 130H50V70H90V130H120V70H150V130H180"/></svg></a>
+          </div>
+          <div aria-hidden="true">
+            <a class="plabel" tabindex="-1" href="layers/application/" style="color:var(--l-app)">Application</a>
+            <a class="plabel" tabindex="-1" href="layers/transport/" style="color:var(--l-tr)">Transport</a>
+            <a class="plabel" tabindex="-1" href="layers/network/" style="color:var(--l-net)">Network</a>
+            <a class="plabel" tabindex="-1" href="layers/link/" style="color:var(--l-link)">Link</a>
+            <a class="plabel" tabindex="-1" href="layers/physical/" style="color:var(--l-phy)">Physical</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pop" id="unreliable">
+    <h2>Data transfer over the internet is unreliable.</h2>
+    <p class="lede">Nothing in the middle of the internet promises to deliver anything. Along the way, data can be:</p>
+    <div class="faults">
+      <div><b>Flipped</b>Noise turns a 1 into a 0.</div>
+      <div><b>Lost</b>A busy router throws a packet away.</div>
+      <div><b>Repeated</b>The same packet turns up twice.</div>
+      <div><b>Reordered</b>Packets take different paths and overtake each other.</div>
+    </div>
+    <p class="lede">Yet every web page arrives exactly right. How? The answer is built up in small steps, starting from the simplest problem there is: sending one bit to a neighbour at the other end of a wire.</p>
+    <p><a class="btn main" href="essays/reliable/">See how it is built, from one bit</a></p>
+  </section>
+
   <section class="band" id="all">
     <div class="accordion">
       <article class="panel open">
-        <canvas data-art="ladder" aria-hidden="true"></canvas>
+        <canvas data-art="steps" aria-hidden="true"></canvas>
         <h2><button type="button" aria-expanded="true"><span>Playable essays</span></button></h2>
         <div class="panel-body">
           <!-- One block per essay -->
+          <h3><a href="essays/reliable/">Reliable delivery</a></h3>
+          <p>From one bit across one wire to the whole planet, one fix at a time.</p>
           <h3><a href="essays/tcp/">TCP</a></h3>
-          <p>How to deliver data perfectly over a network that loses it.</p>
-          <p><a class="btn main" href="essays/tcp/">Play the essay</a></p>
+          <p>How the Transmission Control Protocol delivers a stream of bytes, complete and in order.</p>
         </div>
       </article>
       <article class="panel">

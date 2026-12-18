@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-phy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical layer</title>
+<meta name="description" content="The physical layer of computer networks, explained with an interactive toy.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../layers.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Layers"><a href="../application/">Application</a><a href="../transport/">Transport</a><a href="../network/">Network</a><a href="../link/">Link</a><a href="../physical/" class="here" aria-current="page">Physical</a></nav>
+</header>
+<main>
+  <section class="portal" data-word="PHYSICAL" data-at="4">
+    <div class="portal-sticky">
+      <canvas class="net" aria-hidden="true"></canvas>
+      <svg class="portal-mask" aria-hidden="true"></svg>
+      <div class="portal-copy">
+        <h1 class="sr">Physical layer</h1>
+        <p class="tagline">Layer 1 of 5</p>
+        <p class="small">Scroll to dive in</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="what">
+      <div>
+        <p class="crumbs"><a href="../../">Networks</a> / <a href="../../#layers">Layers</a> / Physical</p>
+        <h2>Physical layer</h2>
+        <p class="big">The physical layer turns bits into <b>signals</b>: voltage on copper, light in fibre or radio waves in the air, and back again.</p>
+        <p>Everything above relies on this layer, and it is where errors begin. A signal fades and picks up noise on the way, so the receiver sometimes reads a 1 as a 0.</p>
+      </div>
+      <ol class="stack" aria-label="The five layers">
+        <li><a href="../application/" style="--c:var(--l-app)">Application<small>HTTP, DNS</small></a></li>
+        <li><a href="../transport/" style="--c:var(--l-tr)">Transport<small>UDP, TCP</small></a></li>
+        <li><a href="../network/" style="--c:var(--l-net)">Network<small>IP, routing</small></a></li>
+        <li><a href="../link/" style="--c:var(--l-link)">Link<small>Ethernet, Wi-Fi</small></a></li>
+        <li><a href="../physical/" style="--c:var(--l-phy)" aria-current="page">Physical<small>Signals</small></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <h2>What it adds</h2>
+    <p>No header at all. This layer just sends bits, one after another.</p>
+    <div class="fields"><div class="field" style="--w:1;--i:0"><b>0 1 0 0 0 0 0 1</b><span>The letter A, as it leaves</span></div><div class="field data" style="--w:2;--i:1"><b>Signal</b><span>High for 1, low for 0</span></div></div>
+  </section>
+
+  <section class="band">
+    <h2>Read bits through noise</h2>
+    <p>Type a letter. Its 8 bits become a signal. Add noise, and see the receiver read each bit at the middle of its slot.</p>
+    <div class="toy"><div class="knobs"><label><span>Letter to send</span><input id="char" maxlength="1" value="A" style="min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;width:5em"></label><label><span>Noise <b id="noiseV"></b></span><input id="noise" type="range" min="0" max="60" step="2" value="18"></label></div><svg id="wave" role="img" aria-label="The clean signal, the noisy signal that arrives, and the bit read at the middle of each slot."></svg><p class="small" style="margin:8px 0 0">Bits the receiver reads</p><div class="bits" id="readBits"></div><p class="verdict" id="waveVerdict" aria-live="polite"></p><div class="row"><button type="button" id="reroll">New noise</button></div></div>
+  </section>
+
+  <section class="band plane">
+    <h2>Topics in this layer</h2>
+    <div class="cards"><div class="card"><h3>Signals and noise</h3><p>Why a 1 can arrive as a 0, and how much noise a link can bear.</p><span class="tag">Essay coming</span></div><div class="card"><h3>Media</h3><p>Copper, fibre and radio, and what each is good at.</p><span class="tag">Essay coming</span></div><div class="card"><h3>Bandwidth and delay</h3><p>How fast bits go onto a link, and how long they take to arrive.</p><span class="tag">Essay coming</span></div></div>
+  </section>
+
+  <section class="band">
+    <div class="pn"><a class="btn" href="../link/">Up: Link layer</a><a class="btn main" href="../../essays/reliable/">Next: build reliable delivery</a></div>
+  </section>
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../layers.js"></script>
+</body>
+</html>

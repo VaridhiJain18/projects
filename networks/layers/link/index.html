@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-link">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link layer</title>
+<meta name="description" content="The link layer of computer networks, explained with an interactive toy.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../layers.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Layers"><a href="../application/">Application</a><a href="../transport/">Transport</a><a href="../network/">Network</a><a href="../link/" class="here" aria-current="page">Link</a><a href="../physical/">Physical</a></nav>
+</header>
+<main>
+  <section class="portal" data-word="LINK" data-at="1">
+    <div class="portal-sticky">
+      <canvas class="net" aria-hidden="true"></canvas>
+      <svg class="portal-mask" aria-hidden="true"></svg>
+      <div class="portal-copy">
+        <h1 class="sr">Link layer</h1>
+        <p class="tagline">Layer 2 of 5</p>
+        <p class="small">Scroll to dive in</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="what">
+      <div>
+        <p class="crumbs"><a href="../../">Networks</a> / <a href="../../#layers">Layers</a> / Link</p>
+        <h2>Link layer</h2>
+        <p class="big">The link layer moves frames across <b>one link</b>, between devices that are directly connected, like your laptop and your Wi-Fi router.</p>
+        <p>Each hop of a journey is a separate link with its own rules: Ethernet on a cable, Wi-Fi in the air. Frames carry hardware (MAC) addresses, which are replaced at every hop, and a check that spots damaged bits.</p>
+      </div>
+      <ol class="stack" aria-label="The five layers">
+        <li><a href="../application/" style="--c:var(--l-app)">Application<small>HTTP, DNS</small></a></li>
+        <li><a href="../transport/" style="--c:var(--l-tr)">Transport<small>UDP, TCP</small></a></li>
+        <li><a href="../network/" style="--c:var(--l-net)">Network<small>IP, routing</small></a></li>
+        <li><a href="../link/" style="--c:var(--l-link)" aria-current="page">Link<small>Ethernet, Wi-Fi</small></a></li>
+        <li><a href="../physical/" style="--c:var(--l-phy)">Physical<small>Signals</small></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <h2>What it adds</h2>
+    <p>The Ethernet frame. The check goes at the end, as a trailer.</p>
+    <div class="fields"><div class="field" style="--w:2;--i:0"><b>Destination MAC</b><span>Next device on this link</span></div><div class="field" style="--w:2;--i:1"><b>Source MAC</b><span>This device</span></div><div class="field" style="--w:1;--i:2"><b>Type</b><span>What is inside, e.g. IPv4</span></div><div class="field data" style="--w:3;--i:3"><b>Data</b><span>The IP packet</span></div><div class="field" style="--w:1;--i:4"><b>CRC</b><span>Was it damaged?</span></div></div>
+  </section>
+
+  <section class="band">
+    <h2>Catch a flipped bit</h2>
+    <p>The sender adds a parity bit so that the number of 1s is even. Click bits on the received side to flip them, like noise would.</p>
+    <div class="toy" id="parity"><p class="small" style="margin:0">Sent: 7 data bits and a parity bit (dashed)</p><div class="bits" id="sentBits"></div><p class="small" style="margin:0">Received: click to flip</p><div class="bits" id="gotBits"></div><p class="verdict" id="parityVerdict" aria-live="polite"></p><div class="row"><button type="button" id="parityReset">Undo all flips</button></div><p class="small">Ethernet uses a CRC rather than one parity bit. It works on the same idea, but catches far more patterns of damage.</p></div>
+  </section>
+
+  <section class="band plane">
+    <h2>Topics in this layer</h2>
+    <div class="cards"><div class="card"><h3>Error detection</h3><p>Parity, checksums and CRC: spotting bits that flipped on the way.</p><span class="tag">Essay coming</span></div><div class="card"><h3>Sharing one channel</h3><p>ALOHA and CSMA/CD: taking turns without a referee.</p><span class="tag">Essay coming</span></div><div class="card"><h3>Ethernet and switches</h3><p>How a switch learns where every device is.</p><span class="tag">Essay coming</span></div><div class="card"><h3>MAC addresses and ARP</h3><p>Finding the hardware address behind an IP address.</p><span class="tag">Essay coming</span></div></div>
+  </section>
+
+  <section class="band">
+    <div class="pn"><a class="btn" href="../network/">Up: Network layer</a><a class="btn main" href="../physical/">Down: Physical layer</a></div>
+  </section>
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../layers.js"></script>
+</body>
+</html>

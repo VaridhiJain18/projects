@@ -1,0 +1,56 @@
+/* Shared by the five layer pages. Each page sets its colour with a class on <html> (.l-app ... .l-phy). */
+.what { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.big { font: 700 clamp(27px, 3.4vw, 42px)/1.2 var(--display); font-stretch: 86%; color: var(--ink); max-width: 30ch; }
+.big b { color: var(--pink); font-weight: 800; }
+
+/* Where this layer sits */
+.stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.stack a { display: flex; justify-content: space-between; gap: 12px; padding: 13px 18px; border-radius: 12px; border: 1px solid var(--line); border-left: 6px solid var(--c); background: var(--plane); text-decoration: none; font-weight: 600; transition: translate .25s var(--ease); }
+.stack a:hover { color: var(--c); translate: 6px 0; }
+.stack a[aria-current] { background: var(--c); color: var(--on-data); border-color: var(--c); }
+.stack a[aria-current]::after { content: "You are here"; font-weight: 500; }
+.stack small { color: var(--soft); font-weight: 500; }
+.stack a[aria-current] small { display: none; }
+
+/* What it adds: header fields */
+.fields { display: flex; flex-wrap: wrap; gap: 6px; margin: 28px 0 10px; }
+.field { flex: var(--w, 1) 1 120px; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--pink); }
+.field.data { border-style: dashed; border-color: var(--soft); }
+.field b { display: block; font: 700 19px/1.2 var(--display); font-stretch: 86%; color: var(--blush); }
+.field span { font-size: 15px; color: var(--soft); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .field { animation: rise linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 30px) entry calc(160px + var(--i, 0) * 30px); }
+  }
+}
+
+/* Topics */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.card { position: relative; padding: 24px; border-radius: 18px; background: var(--plane); border: 1px solid var(--line); transition: translate .3s var(--ease), border-color .3s; }
+.card:hover { translate: 0 -5px; border-color: var(--pink); }
+.card h3 { color: var(--ink); margin-bottom: .3em; }
+.card p { margin: 0; color: var(--soft); }
+.card a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card .tag { display: inline-block; margin-top: 14px; padding: 3px 12px; border-radius: 99px; font-size: 14px; font-weight: 600; border: 1px solid var(--line); color: var(--soft); }
+.card .tag.go { background: var(--pink); border-color: var(--pink); color: var(--on-data); }
+
+.pn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+/* Toys */
+pre { margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font: 15px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 8.5em; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.toy svg text { font: 14px var(--body); fill: var(--ink); }
+.toy svg .b { font-weight: 700; }
+.bits { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 14px; }
+.bits button, .bits span { width: 46px; height: 50px; min-height: 0; padding: 0; border-radius: 10px; display: grid; place-items: center; font: 800 22px/1 var(--display); }
+.bits span { border: 1.5px solid var(--line); }
+.bits .par { border-style: dashed; }
+.bits .bad { background: var(--bad); border-color: var(--bad); color: var(--on-data); }
+.bits button.flip { background: var(--bad); border-color: var(--bad); color: var(--on-data); }
+.verdict { font: 700 22px/1.3 var(--display); font-stretch: 86%; min-height: 2.6em; margin: 8px 0 0; }
+.verdict.ok { color: var(--pink); }
+.verdict.warn { color: var(--bad); }
+
+@media (max-width: 800px) {
+  .what, .pair { grid-template-columns: minmax(0, 1fr); }
+}

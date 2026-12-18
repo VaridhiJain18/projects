@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transport layer</title>
+<meta name="description" content="The transport layer of computer networks, explained with an interactive toy.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../layers.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Layers"><a href="../application/">Application</a><a href="../transport/" class="here" aria-current="page">Transport</a><a href="../network/">Network</a><a href="../link/">Link</a><a href="../physical/">Physical</a></nav>
+</header>
+<main>
+  <section class="portal" data-word="TRANSPORT" data-at="8">
+    <div class="portal-sticky">
+      <canvas class="net" aria-hidden="true"></canvas>
+      <svg class="portal-mask" aria-hidden="true"></svg>
+      <div class="portal-copy">
+        <h1 class="sr">Transport layer</h1>
+        <p class="tagline">Layer 4 of 5</p>
+        <p class="small">Scroll to dive in</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="what">
+      <div>
+        <p class="crumbs"><a href="../../">Networks</a> / <a href="../../#layers">Layers</a> / Transport</p>
+        <h2>Transport layer</h2>
+        <p class="big">The transport layer carries data between <b>programs</b> on two computers. Port numbers pick the program, and TCP makes sure all of it arrives.</p>
+        <p>Many programs share one network connection. The transport layer labels every piece of data with a port number, so it reaches the right one. It comes in two flavours: UDP, which just sends, and TCP, which guarantees delivery.</p>
+      </div>
+      <ol class="stack" aria-label="The five layers">
+        <li><a href="../application/" style="--c:var(--l-app)">Application<small>HTTP, DNS</small></a></li>
+        <li><a href="../transport/" style="--c:var(--l-tr)" aria-current="page">Transport<small>UDP, TCP</small></a></li>
+        <li><a href="../network/" style="--c:var(--l-net)">Network<small>IP, routing</small></a></li>
+        <li><a href="../link/" style="--c:var(--l-link)">Link<small>Ethernet, Wi-Fi</small></a></li>
+        <li><a href="../physical/" style="--c:var(--l-phy)">Physical<small>Signals</small></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <h2>What it adds</h2>
+    <p>The TCP header. UDP keeps only the ports, a length and a checksum.</p>
+    <div class="fields"><div class="field" style="--w:1;--i:0"><b>Source port</b><span>Which program sent it</span></div><div class="field" style="--w:1;--i:1"><b>Destination port</b><span>Which program gets it</span></div><div class="field" style="--w:2;--i:2"><b>Sequence number</b><span>Where these bytes belong</span></div><div class="field" style="--w:2;--i:3"><b>ACK number</b><span>Next byte expected</span></div><div class="field" style="--w:1;--i:4"><b>Flags</b><span>SYN, ACK, FIN</span></div><div class="field" style="--w:1;--i:5"><b>Checksum</b><span>Was it damaged?</span></div><div class="field data" style="--w:3;--i:6"><b>Data</b><span>The application's message</span></div></div>
+  </section>
+
+  <section class="band">
+    <h2>Deliver to the right program</h2>
+    <p>One computer, three server programs. Send a segment to a port and see who gets it.</p>
+    <div class="toy"><svg id="ports" role="img" aria-label="Segments arriving from the network are delivered to the program listening on their destination port."></svg><div class="row" id="portBtns" role="group" aria-label="Send to port"><button type="button" data-port="443">Port 443</button><button type="button" data-port="53">Port 53</button><button type="button" data-port="25">Port 25</button><button type="button" data-port="8080">Port 8080</button></div><p class="say" id="portSay" aria-live="polite"></p></div>
+  </section>
+
+  <section class="band plane">
+    <h2>Topics in this layer</h2>
+    <div class="cards"><div class="card"><h3><a href="../../essays/reliable/">Reliable delivery</a></h3><p>How to get every bit across when the network loses some, built up from one bit.</p><span class="tag go">Playable essay</span></div><div class="card"><h3><a href="../../essays/tcp/">TCP</a></h3><p>The Transmission Control Protocol: a complete, in-order stream of bytes.</p><span class="tag go">Playable essay</span></div><div class="card"><h3>UDP</h3><p>The User Datagram Protocol: sends each message once, with no promises. Light and fast.</p><span class="tag">Essay coming</span></div><div class="card"><h3>Ports and multiplexing</h3><p>How one computer runs many conversations at once.</p><span class="tag">Essay coming</span></div></div>
+  </section>
+
+  <section class="band">
+    <div class="pn"><a class="btn" href="../application/">Up: Application layer</a><a class="btn main" href="../network/">Down: Network layer</a></div>
+  </section>
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../layers.js"></script>
+</body>
+</html>

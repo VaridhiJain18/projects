@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-net">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network layer</title>
+<meta name="description" content="The network layer of computer networks, explained with an interactive toy.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../layers.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Layers"><a href="../application/">Application</a><a href="../transport/">Transport</a><a href="../network/" class="here" aria-current="page">Network</a><a href="../link/">Link</a><a href="../physical/">Physical</a></nav>
+</header>
+<main>
+  <section class="portal" data-word="NETWORK" data-at="2">
+    <div class="portal-sticky">
+      <canvas class="net" aria-hidden="true"></canvas>
+      <svg class="portal-mask" aria-hidden="true"></svg>
+      <div class="portal-copy">
+        <h1 class="sr">Network layer</h1>
+        <p class="tagline">Layer 3 of 5</p>
+        <p class="small">Scroll to dive in</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="what">
+      <div>
+        <p class="crumbs"><a href="../../">Networks</a> / <a href="../../#layers">Layers</a> / Network</p>
+        <h2>Network layer</h2>
+        <p class="big">The network layer moves packets across <b>many networks</b>, hop by hop, using IP addresses to find the way.</p>
+        <p>No single cable reaches from your laptop to a server abroad. The network layer gives every computer an address, and routers pass each packet one step closer, choosing the next hop from a table.</p>
+      </div>
+      <ol class="stack" aria-label="The five layers">
+        <li><a href="../application/" style="--c:var(--l-app)">Application<small>HTTP, DNS</small></a></li>
+        <li><a href="../transport/" style="--c:var(--l-tr)">Transport<small>UDP, TCP</small></a></li>
+        <li><a href="../network/" style="--c:var(--l-net)" aria-current="page">Network<small>IP, routing</small></a></li>
+        <li><a href="../link/" style="--c:var(--l-link)">Link<small>Ethernet, Wi-Fi</small></a></li>
+        <li><a href="../physical/" style="--c:var(--l-phy)">Physical<small>Signals</small></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <h2>What it adds</h2>
+    <p>The IPv4 header, simplified.</p>
+    <div class="fields"><div class="field" style="--w:1;--i:0"><b>Version</b><span>IPv4 or IPv6</span></div><div class="field" style="--w:1;--i:1"><b>Time to live</b><span>Hops left before it is dropped</span></div><div class="field" style="--w:1;--i:2"><b>Protocol</b><span>TCP or UDP inside</span></div><div class="field" style="--w:2;--i:3"><b>Source IP</b><span>Who sent it</span></div><div class="field" style="--w:2;--i:4"><b>Destination IP</b><span>Where it is going</span></div><div class="field data" style="--w:3;--i:5"><b>Data</b><span>The transport segment</span></div></div>
+  </section>
+
+  <section class="band">
+    <h2>Find a way through</h2>
+    <p>Routers pick the cheapest path. Click a router to send there, or click a link to cut it and watch the route change.</p>
+    <div class="toy"><svg id="route" role="img" aria-label="Routers joined by links with costs. The cheapest path from You to the chosen destination is highlighted."></svg><p class="say" id="routeSay" aria-live="polite"></p><div class="row"><button type="button" id="routeReset">Mend all links</button></div></div>
+  </section>
+
+  <section class="band plane">
+    <h2>Topics in this layer</h2>
+    <div class="cards"><div class="card"><h3>IP addresses and subnets</h3><p>How addresses are grouped, and what a /24 means.</p><span class="tag">Essay coming</span></div><div class="card"><h3>Routing</h3><p>How routers work out the best path, and share what they know.</p><span class="tag">Essay coming</span></div><div class="card"><h3>NAT</h3><p>How a whole home shares one public address.</p><span class="tag">Essay coming</span></div><div class="card"><h3>ICMP, ping and traceroute</h3><p>The network's own error messages, and the tools built on them.</p><span class="tag">Essay coming</span></div></div>
+  </section>
+
+  <section class="band">
+    <div class="pn"><a class="btn" href="../transport/">Up: Transport layer</a><a class="btn main" href="../link/">Down: Link layer</a></div>
+  </section>
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../layers.js"></script>
+</body>
+</html>

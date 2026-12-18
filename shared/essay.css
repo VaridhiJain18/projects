@@ -1,7 +1,7 @@
 /* Layout for playable essays: prose, then a toy, with questions in between. */
 .hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .toy { background: var(--plane); border: 1px solid var(--line); border-radius: 22px; padding: clamp(16px, 3vw, 32px); margin-block: 32px; }
-.hero .toy { margin-block: 0; background: rgb(25 15 28 / .94); }
+.hero .toy { margin-block: 0; background: color-mix(in srgb, var(--plane) 94%, transparent); }
 .plane .toy { background: var(--bg); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block: 12px; }
 .knobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 28px; margin-block: 12px; }
@@ -31,23 +31,20 @@
 .explode li { opacity: .4; transition: opacity .35s; }
 .explode li.on { opacity: 1; }
 .explode li strong { display: block; font-size: 19px; }
-.explode li.on strong { color: var(--mint); }
+.explode li.on strong { color: var(--c, var(--mint)); }
 .stage { position: relative; height: 100%; }
 .plates { position: absolute; left: 40%; top: 50%; transform-style: preserve-3d; transform: rotateX(60deg) rotateZ(-45deg); }
-.plate { position: absolute; translate: -50% -50%; width: var(--size, 260px); height: var(--size, 260px); border-radius: 12%; border: 1.5px solid var(--blush); background: var(--blush); box-shadow: -10px 10px 30px rgb(0 0 0 / .5); }
-.plate:nth-child(2) { background: rgb(255 92 151 / .95); border-color: var(--pink); }
-.plate:nth-child(3) { background: rgb(138 47 87 / .95); border-color: var(--pink); }
-.plate:nth-child(4) { background: #12282a; border-color: var(--mint); }
-.plate svg { width: 100%; height: 100%; fill: none; stroke: var(--on-data); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
-.plate:nth-child(3) svg { stroke: var(--blush); stroke-width: 6; }
-.plate:nth-child(3) circle { fill: var(--blush); }
-.plate:nth-child(4) svg { stroke: var(--mint); stroke-width: 6; }
-.plabel { position: absolute; left: 0; top: 0; padding-left: 12px; font-weight: 600; line-height: 1.2; }
+.plate { position: absolute; translate: -50% -50%; width: var(--size, 260px); height: var(--size, 260px); border-radius: 12%; background: var(--c, var(--blush)); border: 2px solid color-mix(in srgb, var(--c, var(--blush)) 60%, #fff); box-shadow: -10px 10px 30px rgb(0 0 0 / .5); }
+.plate svg { width: 100%; height: 100%; fill: none; stroke: #03101f; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.plate circle { fill: #03101f; }
+.plabel { position: absolute; left: 0; top: 0; padding-left: 12px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+a.plabel:hover { text-decoration: underline; }
 
 @media (max-width: 800px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .explode-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px; }
   .explode ol { margin: 0; }
+  .plabel { font-size: 14px; padding-left: 6px; }
   .explode li { grid-area: 1 / 1; opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

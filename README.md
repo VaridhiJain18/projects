@@ -2,11 +2,13 @@
 
 Topics explained through things you can play with. By Varidhi Jain.
 
+Each topic has its own colour: Networks is blue, and each of its five layers has a shade of its own.
+
 ## Topics
 
 | Topic | Playable essays | Games | Knowledge maps |
 |---|---|---|---|
-| [Networks](networks/) | [TCP](networks/essays/tcp/) | – | – |
+| [Networks](networks/) | [Reliable delivery](networks/essays/reliable/), [TCP](networks/essays/tcp/) | – | – |
 
 ## Run it
 
@@ -22,8 +24,10 @@ python -m http.server 8000
 index.html            home page, one entry per topic
 shared/               styles and helpers used everywhere
 networks/
-  index.html          topic page
-  essays/tcp/         one folder per essay
+  index.html          topic page: the five layers, and why reliability is hard
+  layers/             one page per layer (application ... physical), with a toy each
+  essays/reliable/    one folder per essay
+  essays/tcp/
   games/              one folder per game
   maps/               one folder per knowledge map
 ```

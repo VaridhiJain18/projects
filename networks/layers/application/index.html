@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application layer</title>
+<meta name="description" content="The application layer of computer networks, explained with an interactive toy.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../layers.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Layers"><a href="../application/" class="here" aria-current="page">Application</a><a href="../transport/">Transport</a><a href="../network/">Network</a><a href="../link/">Link</a><a href="../physical/">Physical</a></nav>
+</header>
+<main>
+  <section class="portal" data-word="APPLICATION" data-at="4">
+    <div class="portal-sticky">
+      <canvas class="net" aria-hidden="true"></canvas>
+      <svg class="portal-mask" aria-hidden="true"></svg>
+      <div class="portal-copy">
+        <h1 class="sr">Application layer</h1>
+        <p class="tagline">Layer 5 of 5</p>
+        <p class="small">Scroll to dive in</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="what">
+      <div>
+        <p class="crumbs"><a href="../../">Networks</a> / <a href="../../#layers">Layers</a> / Application</p>
+        <h2>Application layer</h2>
+        <p class="big">The application layer is where programs talk. It sets the <b>messages</b> apps exchange, like a browser asking a server for a page.</p>
+        <p>Every app that uses the network has its own rules here: the web has HTTP, names have DNS, email has SMTP. The layers below just carry these messages without reading them.</p>
+      </div>
+      <ol class="stack" aria-label="The five layers">
+        <li><a href="../application/" style="--c:var(--l-app)" aria-current="page">Application<small>HTTP, DNS</small></a></li>
+        <li><a href="../transport/" style="--c:var(--l-tr)">Transport<small>UDP, TCP</small></a></li>
+        <li><a href="../network/" style="--c:var(--l-net)">Network<small>IP, routing</small></a></li>
+        <li><a href="../link/" style="--c:var(--l-link)">Link<small>Ethernet, Wi-Fi</small></a></li>
+        <li><a href="../physical/" style="--c:var(--l-phy)">Physical<small>Signals</small></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <h2>What it adds</h2>
+    <p>Not a fixed header: each app writes its own message. Here is the start of a web request.</p>
+    <div class="fields"><div class="field" style="--w:1;--i:0"><b>GET</b><span>Method: what to do</span></div><div class="field" style="--w:2;--i:1"><b>/index.html</b><span>Path: which page</span></div><div class="field" style="--w:1;--i:2"><b>HTTP/1.1</b><span>Version</span></div><div class="field" style="--w:2;--i:3"><b>Host: example.com</b><span>Which website</span></div><div class="field data" style="--w:2;--i:4"><b>More headers</b><span>Cookies, accepted formats</span></div></div>
+  </section>
+
+  <section class="band">
+    <h2>Ask a server for a page</h2>
+    <p>Pick a request, and watch what the browser sends and what comes back.</p>
+    <div class="toy" id="http"><div class="row" role="group" aria-label="Requests"><button type="button" data-k="page">Get a page</button><button type="button" data-k="missing">Ask for a missing page</button><button type="button" data-k="again">Ask again, already cached</button><button type="button" data-k="moved">Ask for a moved page</button></div><div class="pair"><div><p class="small" style="margin:0 0 6px">Your browser sends</p><pre id="req"></pre></div><div><p class="small" style="margin:0 0 6px">The server replies</p><pre id="res"></pre></div></div><p class="say" id="httpSay" aria-live="polite"></p></div>
+  </section>
+
+  <section class="band plane">
+    <h2>Topics in this layer</h2>
+    <div class="cards"><div class="card"><h3>HTTP</h3><p>How browsers ask for pages, and how servers answer.</p><span class="tag">Essay coming</span></div><div class="card"><h3>DNS</h3><p>Turns names like example.com into the numbers computers use.</p><span class="tag">Essay coming</span></div><div class="card"><h3>Sockets</h3><p>The doorway a program uses to hand its messages to the transport layer.</p><span class="tag">Essay coming</span></div><div class="card"><h3>Client-server and peer-to-peer</h3><p>Who talks to whom, and who does the serving.</p><span class="tag">Essay coming</span></div></div>
+  </section>
+
+  <section class="band">
+    <div class="pn"><a class="btn" href="../../#layers">All five layers</a><a class="btn main" href="../transport/">Down: Transport layer</a></div>
+  </section>
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../layers.js"></script>
+</body>
+</html>
