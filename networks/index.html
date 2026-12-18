@@ -20,6 +20,7 @@
   .faults b { display: block; font: 800 30px/1.1 var(--display); font-stretch: 84%; }
   .lede { font-size: 21px; line-height: 1.45; }
   .pop h2 { max-width: 16ch; }
+  @media (max-width: 800px) { #all .panel:first-child.open { height: 600px; } #all .panel-body p { margin-bottom: .7em; line-height: 1.45; } }
 </style>
 </head>
 <body>
@@ -94,6 +95,10 @@
         <h2><button type="button" aria-expanded="true"><span>Playable essays</span></button></h2>
         <div class="panel-body">
           <!-- One block per essay -->
+          <h3><a href="essays/dns/">DNS</a></h3>
+          <p>How a name turns into an address, and who gets asked on the way.</p>
+          <h3><a href="essays/http/">HTTP</a></h3>
+          <p>How pages are asked for, why they load slowly, and what cookies do.</p>
           <h3><a href="essays/reliable/">Reliable delivery</a></h3>
           <p>From one bit across one wire to the whole planet, one fix at a time.</p>
           <h3><a href="essays/tcp/">TCP</a></h3>

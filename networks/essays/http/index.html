@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP</title>
+<meta name="description" content="A playable essay on HTTP, the HyperText Transfer Protocol: requests, replies, page speed, cookies and caching.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="http.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections">
+    <a href="#race">Speed</a><a href="#cookies">Cookies</a><a href="#cache">Caching</a><a href="#check">Quiz</a>
+  </nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/application/">Application layer</a> / Playable essay</p>
+      <h1>HTTP</h1>
+      <p class="tagline">HTTP, the HyperText Transfer Protocol, is how a browser asks for things and how a server answers.</p>
+      <p><a href="../dns/">DNS</a> has given your browser an address. Now it opens a connection there and sends a few lines of text. The server sends a few lines back, then the page.</p>
+      <p>That is the whole idea: one request, one reply. Everything below is about doing it faster, and remembering who you are.</p>
+    </div>
+    <div class="toy">
+      <p class="small">A real request and its reply. Click any line.</p>
+      <div class="msg" id="msg"></div>
+      <p class="say" id="lineSay" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="race">
+  <h2>Why pages load slowly</h2>
+  <p>A web page is not one file. The browser fetches the page, reads it, then asks for every picture in it. Much of that time is spent waiting, not downloading.</p>
+  <p>Below, four browsers load the same page in four ways. Each row is one file.</p>
+  <div class="toy">
+    <div class="knobs">
+      <label><span>Round trip to the server <b id="rttV"></b></span><input type="range" id="rtt" min="10" max="300" step="10" value="100"></label>
+      <label><span>Pictures on the page <b id="picsV"></b></span><input type="range" id="pics" min="1" max="18" step="1" value="10"></label>
+      <label><span>Time to download one file <b id="dlV"></b></span><input type="range" id="dl" min="5" max="100" step="5" value="20"></label>
+    </div>
+    <div class="row"><button type="button" class="main" id="raceGo">Race them</button></div>
+    <p class="key"><span style="--k:var(--soft)">Opening a connection</span><span style="--k:var(--pink)">Waiting for the reply</span><span style="--k:var(--mint)">Downloading</span></p>
+    <div class="lanes" id="lanes"></div>
+    <p class="verdict" id="raceSay" aria-live="polite"></p>
+  </div>
+  <p>Asking for everything at once over one connection was allowed in HTTP/1.1, but browsers rarely used it: one slow reply held up all those behind it. <b>HTTP/2</b> fixed that by chopping replies into pieces and mixing them together.</p>
+  <p class="small">The race leaves out server thinking time and the extra round trips that HTTPS needs to set up encryption. Six connections at once share the same download speed.</p>
+  <fieldset class="ask">
+    <legend>You move from a 10 ms round trip to a 300 ms one. Which browser suffers most?</legend>
+    <div class="opts">
+      <button data-ok data-why="It pays two round trips for every single file: one to connect, one to ask. Slide the round trip up and see.">The one that opens a new connection each time</button>
+      <button data-why="It pays to connect only once, so it loses half as much per file.">The one that reuses its connection</button>
+      <button data-why="It waits only three round trips in total, however many pictures there are.">The one that asks for everything at once</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="cookies">
+  <h2>A server with no memory</h2>
+  <p>HTTP is <b>stateless</b>: each request stands alone, and the server does not know whether it has met you before. So how does a shop remember your basket? It hands you a name tag, a <b>cookie</b>, and your browser shows it every time.</p>
+  <div class="toy">
+    <label class="check"><input type="checkbox" id="useCookies"> Cookies on</label>
+    <div class="row" role="group" aria-label="Shop">
+      <button type="button" data-item="book">Add a book</button>
+      <button type="button" data-item="pen">Add a pen</button>
+      <button type="button" data-item="lamp">Add a lamp</button>
+      <button type="button" id="clearCookie">Delete my cookie</button>
+    </div>
+    <div class="pair">
+      <div><p class="small">Your browser sends</p><pre id="cReq"></pre></div>
+      <div><p class="small">The server replies</p><pre id="cRes"></pre></div>
+    </div>
+    <div class="pair under">
+      <div><p class="small">The basket you see</p><div class="goods" id="basket"></div></div>
+      <div><p class="small">The server's notebook</p><ul class="book" id="book"></ul></div>
+    </div>
+    <p class="verdict" id="cSay" aria-live="polite"></p>
+  </div>
+  <p>The cookie holds only an ID. The basket itself stays on the server. The same trick lets a company whose ads sit on many sites recognise one browser across all of them, which is why browsers now limit cookies like that.</p>
+</section>
+
+<section class="band plane" id="cache">
+  <h2>Has it changed?</h2>
+  <p>Your browser keeps a copy of what it downloads. Next time it can ask a cheaper question: “I have version 1. Is that still right?” If so, the server answers <b>304 Not Modified</b> and sends no page at all.</p>
+  <div class="toy">
+    <div class="row">
+      <button type="button" class="main" id="visit">Open the page</button>
+      <button type="button" id="edit">Change the page on the server</button>
+      <button type="button" id="cacheReset">Start over</button>
+    </div>
+    <div class="copies">
+      <div><span class="small">Your copy</span><b id="mine"></b></div>
+      <div><span class="small">Server's copy</span><b id="theirs"></b></div>
+    </div>
+    <div class="pair">
+      <div><p class="small">Your browser sends</p><pre id="gReq"></pre></div>
+      <div><p class="small">The server replies</p><pre id="gRes"></pre></div>
+    </div>
+    <div class="meters">
+      <div><span>Downloaded with the copy <b id="withV"></b></span><i id="withB"></i></div>
+      <div><span>Downloaded without it <b id="noV"></b></span><i id="noB"></i></div>
+    </div>
+    <p class="verdict" id="gSay" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>A page has 5 pictures. The browser opens a new connection for every file, one after another. How many round trips is that, not counting download time?</legend>
+    <div class="opts">
+      <button data-why="That counts one per picture and forgets both the page itself and the connections.">5</button>
+      <button data-why="Nearly: that is one per file. Opening each connection costs another round trip.">6</button>
+      <button data-ok data-why="Six files, counting the page, at two round trips each: one to connect and one to ask.">12</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>You delete your cookies and the shop shows an empty basket. What happened?</legend>
+    <div class="opts">
+      <button data-why="The basket was never stored in the cookie. Only the ID was.">The basket was inside the cookie</button>
+      <button data-ok data-why="The notebook still has your basket, but without the ID the server cannot tell it is yours.">The server no longer knows which basket is yours</button>
+      <button data-why="The server is not told that you deleted anything.">The server deleted the basket</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../reliable/">Next: Reliable delivery</a><a class="btn" href="../../">Back to Networks</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="http.js"></script>
+</body>
+</html>

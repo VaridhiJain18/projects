@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS</title>
+<meta name="description" content="A playable essay on DNS, the Domain Name System: follow a lookup from your laptop to the root and back, and see what caching saves.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="dns.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections">
+    <a href="#lookup">Lookup</a><a href="#ttl">Caching</a><a href="#records">Records</a><a href="#below">Below</a><a href="#check">Quiz</a>
+  </nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/application/">Application layer</a> / Playable essay</p>
+      <h1>DNS</h1>
+      <p class="tagline">DNS, the Domain Name System, turns names people remember into addresses computers use.</p>
+      <p>You type a name. Your computer can only send to a number, an IP address. Something has to translate, for hundreds of millions of names, in a blink.</p>
+      <p>No single computer holds the whole list. It is split up, and the name itself tells you who to ask.</p>
+    </div>
+    <div class="toy">
+      <p class="small">Click a part of the name. Read it from right to left.</p>
+      <div class="name" id="name" role="group" aria-label="Parts of www.bbc.co.uk">
+        <button type="button">www</button><button type="button">bbc</button><button type="button">co</button><button type="button">uk</button><button type="button" aria-label="the root dot">.</button>
+      </div>
+      <p class="rule" id="partName"></p>
+      <p id="partSay" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="lookup">
+  <h2>Follow a lookup</h2>
+  <p>Your laptop asks one helper, the <b>resolver</b>, usually run by your internet provider. The resolver does the running around. Look up the first name, then the others, and watch how much work is left.</p>
+  <div class="toy">
+    <div class="row" role="group" aria-label="Names to look up" id="names">
+      <button type="button" data-n="www.example.com">www.example.com</button>
+      <button type="button" data-n="mail.example.com">mail.example.com</button>
+      <button type="button" data-n="www.example.org">www.example.org</button>
+    </div>
+    <div class="walk">
+      <svg id="map" role="img" aria-label="A laptop, a resolver, and three levels of DNS server."></svg>
+      <ol class="log" id="log" aria-live="polite"></ol>
+    </div>
+    <p class="verdict" id="cost"></p>
+    <div class="cache">
+      <div class="cache-head"><h3>What the resolver remembers</h3><span class="small" id="clock"></span></div>
+      <ul id="cache"></ul>
+      <div class="row">
+        <button type="button" data-h="1">Wait 1 hour</button>
+        <button type="button" data-h="24">Wait 1 day</button>
+        <button type="button" id="forget">Forget everything</button>
+      </div>
+    </div>
+    <p class="small">Addresses and times here are made up. Real laptops keep a small memory of their own too.</p>
+  </div>
+  <fieldset class="ask">
+    <legend>The resolver has just looked up www.example.com. Now you want mail.example.com. Who does it ask first?</legend>
+    <div class="opts">
+      <button data-why="It already knows who runs .com, and even who runs example.com, so it can skip the root.">The root server</button>
+      <button data-why="It already knows which server is in charge of example.com, so it can skip .com.">The .com server</button>
+      <button data-ok data-why="It remembered that server from the first lookup, so one question is enough.">The example.com server</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="ttl">
+  <h2>How long to remember?</h2>
+  <p>Every answer comes with a <b>TTL</b>, its time to live: how long it may be reused. The owner of the name picks it, and it is a trade.</p>
+  <p>Say one person visits your site every minute, all through one resolver. At 13:07 you move the site to a new address. Slide the TTL.</p>
+  <div class="toy">
+    <div class="knobs"><label><span>TTL <b id="ttlV"></b></span><input type="range" id="ttlR" min="0" max="5" step="1" value="3"></label></div>
+    <svg id="day" role="img" aria-label="One day of visits, showing which went to the old address after the move."></svg>
+    <p class="key"><span style="--k:var(--pink)">Old address, still right</span><span style="--k:var(--bad)">Old address, now wrong</span><span style="--k:var(--mint)">New address</span></p>
+    <div class="nums">
+      <div><b id="asks"></b>questions your server answers that day</div>
+      <div><b id="lost" class="bad"></b>visitors sent to the wrong place</div>
+    </div>
+    <p class="say" id="ttlSay" aria-live="polite"></p>
+  </div>
+  <p>The usual trick: lower the TTL a day or so before a move, then raise it again once the move is done.</p>
+</section>
+
+<section class="band plane" id="records">
+  <h2>More than addresses</h2>
+  <p>DNS stores several kinds of <b>record</b> under a name. Ask for each one.</p>
+  <div class="toy">
+    <div class="row" role="group" aria-label="Record types" id="types"></div>
+    <div class="pair">
+      <div><p class="small">You ask</p><pre id="q"></pre></div>
+      <div><p class="small">DNS answers</p><pre id="a"></pre></div>
+    </div>
+    <p class="say" id="recSay" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band" id="below">
+  <h2>What carries the question</h2>
+  <p>A lookup is one small question and one small answer. Opening a TCP connection first would cost an extra round trip each time, so DNS usually goes over <b>UDP</b>, to port 53. If no answer comes back, the resolver simply asks again. Answers too big for UDP, and newer encrypted forms of DNS, can use TCP.</p>
+  <div class="row"><a class="btn main" href="../../layers/transport/">See the transport layer</a><a class="btn" href="../tcp/">What TCP does instead</a></div>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>What does a root server tell the resolver about www.example.com?</legend>
+    <div class="opts">
+      <button data-why="The root does not hold addresses of websites. There are far too many.">Its IP address</button>
+      <button data-ok data-why="Each level only points to the next one down. The root points to .com.">Where to find the .com servers</button>
+      <button data-why="It always helps a little: it knows who runs each ending, such as .com.">Nothing, it passes the question on</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>You moved your site an hour ago. A friend still lands on the old one. Why?</legend>
+    <div class="opts">
+      <button data-ok data-why="Their resolver is still reusing the old answer. It will ask again once the TTL runs out.">Their resolver's copy has not expired yet</button>
+      <button data-why="The root never held your address, so it has nothing to update.">The root servers have not updated yet</button>
+      <button data-why="A lost packet would mean no answer at all, not an old one.">A packet was lost</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../http/">Next: HTTP</a><a class="btn" href="../../">Back to Networks</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="dns.js"></script>
+</body>
+</html>

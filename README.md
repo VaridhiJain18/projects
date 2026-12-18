@@ -8,7 +8,7 @@ Each topic has its own colour: Networks is blue, and each of its five layers has
 
 | Topic | Playable essays | Games | Knowledge maps |
 |---|---|---|---|
-| [Networks](networks/) | [Reliable delivery](networks/essays/reliable/), [TCP](networks/essays/tcp/) | – | – |
+| [Networks](networks/) | [DNS](networks/essays/dns/), [HTTP](networks/essays/http/), [Reliable delivery](networks/essays/reliable/), [TCP](networks/essays/tcp/) | – | – |
 
 ## Run it
 
@@ -26,7 +26,9 @@ shared/               styles and helpers used everywhere
 networks/
   index.html          topic page: the five layers, and why reliability is hard
   layers/             one page per layer (application ... physical), with a toy each
-  essays/reliable/    one folder per essay
+  essays/dns/         one folder per essay
+  essays/http/
+  essays/reliable/
   essays/tcp/
   games/              one folder per game
   maps/               one folder per knowledge map
