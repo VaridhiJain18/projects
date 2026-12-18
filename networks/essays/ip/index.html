@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-net">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP and routing</title>
+<meta name="description" content="A playable essay on IP, the Internet Protocol: addresses, forwarding, how routers learn the way, and how a home shares one address.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="ip.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections">
+    <a href="#forward">Forward</a><a href="#learn">Learn</a><a href="#trace">Trace</a><a href="#nat">Share</a><a href="#check">Quiz</a>
+  </nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/network/">Network layer</a> / Playable essay</p>
+      <h1>IP and routing</h1>
+      <p class="tagline">IP, the Internet Protocol, gives every device an address and moves packets towards it, one hop at a time.</p>
+      <p>An IPv4 address is 32 bits, written as four numbers. The front part names a <b class="net-c">network</b>, like a street. The rest names a <b class="host-c">device</b> on it, like a house number.</p>
+      <p>How long is the front part? That is what the <b>/24</b> after an address tells you.</p>
+    </div>
+    <div class="toy">
+      <p class="small">Click any bit to flip it. Slide to move the split.</p>
+      <div id="bits" class="octets"></div>
+      <div class="knobs"><label><span>Network part <b id="preV"></b></span><input type="range" id="pre" min="8" max="30" value="24"></label></div>
+      <p class="addr" id="addr"></p>
+      <p class="say" id="addrSay" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="forward">
+  <h2>Which way out?</h2>
+  <p>A router cannot list billions of addresses, so it lists networks. For each packet it finds every entry that matches the start of the address, then follows the <b>longest</b> one: the most specific directions win.</p>
+  <div class="toy">
+    <div class="row" role="group" aria-label="Start of the address" id="heads"></div>
+    <div class="knobs"><label><span>Last number <b id="lastV"></b></span><input type="range" id="last" min="0" max="255" value="150"></label></div>
+    <div class="table" id="table"></div>
+    <p class="key"><span style="--k:var(--pink)">Bit matches</span><span style="--k:var(--bad)">Bit differs</span><span style="--k:var(--line)">Entry does not care</span></p>
+    <p class="verdict" id="fwdSay" aria-live="polite"></p>
+  </div>
+  <fieldset class="ask">
+    <legend>A packet matches both a /16 entry and a /24 entry. Which does the router follow?</legend>
+    <div class="opts">
+      <button data-why="It covers more addresses, so it says less about this one.">The /16, because it covers more</button>
+      <button data-ok data-why="More matching bits means more specific directions.">The /24, because it is more specific</button>
+      <button data-why="Order in the table does not matter. Only the length of the match does.">Whichever is listed first</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="learn">
+  <h2>Nobody has the map</h2>
+  <p>Who fills in those tables? One way is gossip. Each router knows only its neighbours. Every round, it asks them “how far are you from Home?”, takes the best answer and adds one hop. This is <b>distance vector</b> routing.</p>
+  <p>Step through the rounds until the numbers settle. Then click a link to cut it.</p>
+  <div class="toy">
+    <div class="row">
+      <button type="button" class="main" id="round">Next round</button>
+      <button type="button" id="settle">Run until settled</button>
+      <button type="button" id="learnReset">Start over</button>
+    </div>
+    <svg id="gossip" role="group" aria-label="Six routers joined by links. Each shows how far it thinks Home is."></svg>
+    <p class="verdict" id="learnSay" aria-live="polite"></p>
+  </div>
+  <p>Now try cutting <b>both</b> links to Home. Good news travels fast, but bad news crawls: routers keep believing each other's old answers, and the numbers climb. This is called <b>counting to infinity</b>. RIP, an old protocol that works this way, gives up at 16.</p>
+  <p>The other way is <b>link state</b>: every router tells everyone about its own links, so all of them hold the full map and work out the cheapest paths themselves. You can <a href="../../layers/network/">cut links on such a map</a> on the Network layer page. Between whole organisations, a third protocol, <b>BGP</b>, passes along the full list of networks on the way, so a loop is easy to spot.</p>
+</section>
+
+<section class="band plane" id="trace">
+  <h2>See the hops</h2>
+  <p>While tables disagree, a packet could circle forever. So each one carries a <b>TTL</b>, time to live: a number that every router lowers by one. At zero the packet is thrown away, and the router that did it sends word back.</p>
+  <p>That gives us a trick. Send packets with a TTL of 1, then 2, then 3, and each router on the way reveals itself. The tool <b>traceroute</b> does exactly this.</p>
+  <div class="toy">
+    <div class="row"><button type="button" class="main" id="traceGo"></button><button type="button" id="traceReset">Start over</button></div>
+    <svg id="path" role="img" aria-label="A path from you through four routers to a server."></svg>
+    <ol class="found" id="found"></ol>
+    <p class="verdict" id="traceSay" aria-live="polite"></p>
+  </div>
+  <p class="small">This TTL counts hops. The TTL in <a href="../dns/#ttl">DNS</a> counts seconds. Same name, different job.</p>
+</section>
+
+<section class="band" id="nat">
+  <h2>One address, many devices</h2>
+  <p>32 bits make about 4.3 billion addresses, fewer than there are people. So a home usually gets just one. Inside, devices use private addresses that mean nothing outside, and the router swaps them on the way out. This is <b>NAT</b>, Network Address Translation.</p>
+  <div class="toy">
+    <div class="row" role="group" aria-label="Devices" id="devices">
+      <button type="button" data-d="0">Laptop asks</button><button type="button" data-d="1">Phone asks</button><button type="button" data-d="2">TV asks</button><button type="button" id="stranger">A stranger knocks</button>
+    </div>
+    <div class="pair">
+      <div><p class="small" id="t1"></p><pre id="p1"></pre></div>
+      <div><p class="small" id="t2"></p><pre id="p2"></pre></div>
+    </div>
+    <p class="small" style="margin:18px 0 6px">The router's notes</p>
+    <ul class="notes" id="notes"></ul>
+    <p class="verdict" id="natSay" aria-live="polite"></p>
+  </div>
+  <p>The lasting fix is <b>IPv6</b>: 128 bits, enough to give every device on Earth its own address many times over. It has been spreading slowly alongside IPv4.</p>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>How many addresses does a /26 network contain?</legend>
+    <div class="opts">
+      <button data-why="26 is how many bits are fixed, not how many addresses there are.">26</button>
+      <button data-ok data-why="32 − 26 leaves 6 bits for devices, and 2 to the power 6 is 64.">64</button>
+      <button data-why="That is a /24, which leaves 8 bits free.">256</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Two routers each think the other is the way to London. What happens to your packet?</legend>
+    <div class="opts">
+      <button data-why="It would, if nothing stopped it. That is what the TTL is for.">It bounces between them forever</button>
+      <button data-ok data-why="Each bounce lowers the TTL by one. At zero, a router drops the packet.">It bounces until its TTL runs out</button>
+      <button data-why="IP makes no promise to deliver, and keeps no copy to resend.">IP notices and sends it again</button>
+    </div>
+  </fieldset>
+  <p>So IP tries its best, and sometimes loses packets. Getting everything across anyway is the next story.</p>
+  <div class="row"><a class="btn main" href="../reliable/">Next: Reliable delivery</a><a class="btn" href="../../">Back to Networks</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="ip.js"></script>
+</body>
+</html>
