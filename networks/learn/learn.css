@@ -1,0 +1,14 @@
+.shelf { display: grid; grid-template-columns: minmax(200px, 1fr) 3fr; gap: 20px 48px; padding-block: 34px; border-top: 3px solid var(--pink); }
+.shelf + .shelf { margin-top: 12px; }
+.shelf h2 { color: var(--pink); font-size: clamp(30px, 3.4vw, 44px); margin: 0; }
+.shelf h2 a { text-decoration: none; } .shelf h2 a:hover { text-decoration: underline; }
+.shelf > div > p { font-size: 15px; color: var(--soft); margin: 6px 0 0; }
+.shelf ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 26px 36px; }
+.shelf li a { font: 750 27px/1.1 var(--display); font-stretch: 86%; color: var(--blush); text-decoration-thickness: 2px; }
+.shelf li a:hover { color: var(--pink); }
+.shelf li p { margin: 6px 0 0; }
+.path { counter-reset: p; list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; font-weight: 600; }
+.path li { display: flex; align-items: center; gap: 10px; }
+.path li:not(:last-child)::after { content: "→"; color: var(--soft); }
+.top.short { min-height: 0; padding-block: 130px 64px; }
+@media (max-width: 800px) { .shelf { grid-template-columns: minmax(0, 1fr); } .top h1 { font-size: 17vw; } }

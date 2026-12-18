@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pairs</title>
+<meta name="description" content="A calm memory game: match each networking term with what it means.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../games.css">
+<link rel="stylesheet" href="pairs.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#play">Play</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Networks</a> / <a href="../">Game zone</a> / Memory</p>
+    <h1>Pairs</h1>
+    <p class="tagline">Match each term with what it means. No clock, no hurry.</p>
+  </div>
+</section>
+<section class="band plane play" id="play">
+  <div class="row" id="decks" role="group" aria-label="Deck"></div>
+  <div class="hud">
+    <div><span>Turns</span><b id="turns">0</b></div>
+    <div><span>Pairs found</span><b id="found">0 of 8</b></div>
+    <div><span>Fewest turns</span><b id="best">–</b></div>
+    <button type="button" id="again">New game</button>
+  </div>
+  <p class="verdict" id="say" aria-live="polite"></p>
+  <div class="table" id="table"></div>
+  <div class="row"><a class="btn" href="../">More games</a><a class="btn" href="../../maps/big-picture/">See how the ideas connect</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../games.js"></script>
+<script src="pairs.js"></script>
+</body>
+</html>

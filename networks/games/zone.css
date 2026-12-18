@@ -1,0 +1,26 @@
+.top.short { min-height: 0; padding-block: 130px 64px; }
+.zone { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.game { display: grid; grid-template-rows: auto 1fr; border-radius: 22px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: border-color .2s, translate .25s var(--ease); }
+.game:hover { border-color: var(--pink); color: var(--ink); translate: 0 -4px; }
+.game svg { width: 100%; height: 170px; padding: 18px; background: var(--mauve); color: var(--pink); }
+.game svg text { font: 800 64px var(--display); text-anchor: middle; fill: var(--mauve); }
+.game > div { padding: 20px 22px 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.game h2 { color: var(--pink); font-size: 31px; margin: 0; }
+.game p { margin: 0; }
+.game small { color: var(--soft); font-size: 15px; } .game small:empty { display: none; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.tags b { font-size: 14px; font-weight: 600; padding: 3px 11px; border-radius: 8px; background: var(--mauve); color: var(--blush); }
+.wide { grid-column: 1 / -1; grid-template: auto / 1.1fr 1fr; background: var(--mauve); }
+.wide svg { height: 100%; min-height: 250px; }
+.wide > div { padding: 34px 36px; justify-content: center; background: var(--bg); }
+.wide h2 { font-size: clamp(38px, 4.6vw, 60px); } .wide p { font-size: 19px; line-height: 1.45; }
+.wide .tags { margin-top: 0; }
+@media (max-width: 1000px) { .zone { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 800px) {
+  .wide { grid-template: auto auto / minmax(0, 1fr); } .wide svg { height: 170px; min-height: 0; } .wide > div { padding: 20px; }
+  .top h1 { font-size: 20vw; }
+}
+@media (max-width: 620px) {
+  .zone { grid-template-columns: minmax(0, 1fr); }
+  .game:not(.wide) { grid-template: auto / 112px 1fr; } .game:not(.wide) svg { height: 100%; padding: 10px; } .game:not(.wide) > div { padding: 16px; } .game:not(.wide) h2 { font-size: 25px; }
+}

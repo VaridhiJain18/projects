@@ -20,14 +20,12 @@
   .faults b { display: block; font: 800 30px/1.1 var(--display); font-stretch: 84%; }
   .lede { font-size: 21px; line-height: 1.45; }
   .pop h2 { max-width: 16ch; }
-  @media (min-width: 801px) { #all .accordion { min-height: 600px; } #all .panel:first-child .panel-body { width: min(800px, 100% - 32px); columns: 2; column-gap: 32px; } #all .panel-body h3 { break-after: avoid; } #all .panel-body p { break-inside: avoid; margin-bottom: 1em; } }
-  @media (max-width: 800px) { #all .panel:first-child.open { height: 950px; } #all .panel-body p { margin-bottom: .7em; line-height: 1.45; } }
 </style>
 </head>
 <body>
 <header class="nav">
   <a class="nav-name" href="../">Projects</a>
-  <nav aria-label="Sections"><a href="#layers">Layers</a><a href="#unreliable">Reliability</a><a href="#all">Essays, games and map</a></nav>
+  <nav aria-label="Sections"><a href="#layers">Layers</a><a href="#unreliable">Reliability</a><a href="learn/">Learning zone</a><a href="games/">Game zone</a></nav>
 </header>
 <main>
   <section class="portal" data-word="NETWORKS" data-at="2">
@@ -89,41 +87,24 @@
     <p><a class="btn main" href="essays/reliable/">See how it is built, from one bit</a></p>
   </section>
 
-  <section class="band" id="all">
+  <section class="band" id="zones">
+    <h2>Where to?</h2>
     <div class="accordion">
       <article class="panel open">
         <canvas data-art="steps" aria-hidden="true"></canvas>
-        <h2><button type="button" aria-expanded="true"><span>Playable essays</span></button></h2>
+        <h2><button type="button" aria-expanded="true"><span>Learning zone</span></button></h2>
         <div class="panel-body">
-          <!-- One block per essay -->
-          <h3><a href="essays/dns/">DNS</a></h3>
-          <p>How a name turns into an address, and who gets asked on the way.</p>
-          <h3><a href="essays/http/">HTTP</a></h3>
-          <p>How pages are asked for, why they load slowly, and what cookies do.</p>
-          <h3><a href="essays/ip/">IP and routing</a></h3>
-          <p>How addresses work, and how a packet finds its way without a map.</p>
-          <h3><a href="essays/udp/">UDP and ports</a></h3>
-          <p>How data reaches the right program, and when no promises is best.</p>
-          <h3><a href="essays/reliable/">Reliable delivery</a></h3>
-          <p>From one bit across one wire to the whole planet, one fix at a time.</p>
-          <h3><a href="essays/tcp/">TCP</a></h3>
-          <p>How the Transmission Control Protocol delivers a stream of bytes, complete and in order.</p>
-          <h3><a href="essays/ethernet/">Ethernet</a></h3>
-          <p>One hop at a time: switches, sharing a channel and catching damage.</p>
+          <p>Eleven essays you can play with, from DNS down to the signals on the wire, and a map of how the ideas connect.</p>
+          <div class="row"><a class="btn main" href="learn/">Enter</a><a class="btn" href="essays/dns/">Start with DNS</a><a class="btn" href="maps/big-picture/">Knowledge map</a></div>
         </div>
       </article>
       <article class="panel">
         <canvas data-art="queues" aria-hidden="true"></canvas>
-        <h2><button type="button" aria-expanded="false"><span>Games</span></button></h2>
+        <h2><button type="button" aria-expanded="false"><span>Game zone</span></button></h2>
         <div class="panel-body">
-          <h3><a href="games/router/">Be the router</a></h3>
-          <p>Packets keep coming. Send each one the right way before your queue fills up.</p>
+          <p>A quiz room, arcade games, puzzles and a strategy game. Play alone, or connect straight to a friend.</p>
+          <div class="row"><a class="btn main" href="games/">Enter</a><a class="btn" href="games/quiz/">Quiz room</a><a class="btn" href="games/router/">Be the router</a></div>
         </div>
-      </article>
-      <article class="panel">
-        <canvas data-art="map" aria-hidden="true"></canvas>
-        <h2><button type="button" aria-expanded="false"><span>Knowledge maps</span></button></h2>
-        <div class="panel-body"><h3><a href="maps/big-picture/">The big picture</a></h3><p>34 ideas across the five layers, and how each one leans on the others. Explore it, follow a story, or link any two ideas.</p></div>
       </article>
     </div>
   </section>

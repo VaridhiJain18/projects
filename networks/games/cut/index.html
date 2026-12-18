@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-phy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep it connected</title>
+<meta name="description" content="A two-player strategy game: one side builds a path across the network, the other cuts it. Play the computer, a friend beside you, or a friend online.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../games.css">
+<link rel="stylesheet" href="cut.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#play">Play</a><a href="#real">The idea</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Networks</a> / <a href="../">Game zone</a> / Two players</p>
+    <h1>Keep it connected</h1>
+    <p class="tagline">One of you builds a way across. The other cuts the cables.</p>
+  </div>
+</section>
+<section class="band plane play" id="play">
+  <div class="row" role="group" aria-label="Opponent">
+    <button type="button" data-vs="bot">Against the computer</button>
+    <button type="button" data-vs="local">Two on this screen</button>
+    <button type="button" data-vs="online">Friend online</button>
+  </div>
+  <div class="toy" id="lobbyBox" hidden><div id="lobby"></div></div>
+  <div class="opts" id="opts">
+    <div class="row" role="group" aria-label="Your side"><button type="button" data-side="build">I build</button><button type="button" data-side="cut">I cut</button></div>
+    <div class="row" role="group" aria-label="Difficulty"><button type="button" data-hard="0">Gentle</button><button type="button" data-hard="1">Tough</button></div>
+  </div>
+  <p class="verdict" id="say" aria-live="polite"></p>
+  <div class="board grid"><svg id="net" viewBox="0 0 900 470" role="group" aria-label="The network: click a cable to play it"></svg></div>
+  <div class="row"><button type="button" class="main" id="again">New game</button></div>
+  <p class="small">The builder protects one cable each turn, and it can no longer be cut. The cutter removes one unprotected cable each turn. The builder wins with a protected path from the left computer to the right one. The cutter wins when no path is left.</p>
+</section>
+<section class="band pop" id="real">
+  <h2>A real network puzzle</h2>
+  <p>Claude Shannon, who also worked out how much a noisy channel can carry, invented this game. On this board, whoever goes first can always win by playing perfectly. Finding out how is up to you.</p>
+  <p>It is also a fair picture of why networks have spare links. With many separate paths, no single cut does much harm, and routing simply finds another way round.</p>
+  <div class="row"><a class="btn main" href="../../essays/ip/#learn">How routers find another way</a><a class="btn" href="../">More games</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../games.js"></script>
+<script src="../p2p.js"></script>
+<script src="cut.js"></script>
+</body>
+</html>

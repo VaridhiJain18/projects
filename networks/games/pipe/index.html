@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fill the pipe</title>
+<meta name="description" content="A one-button game about congestion control: send as fast as the network can take, without knowing how fast that is.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../games.css">
+<link rel="stylesheet" href="pipe.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#play">Play</a><a href="#real">In real life</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Networks</a> / <a href="../">Game zone</a> / Skill</p>
+    <h1>Fill the pipe</h1>
+    <p class="tagline">Send as fast as the network can take. Nobody will tell you how fast that is.</p>
+  </div>
+</section>
+<section class="band plane play" id="play">
+  <div class="hud">
+    <div><span>Time left</span><b id="left">45</b></div>
+    <div><span>Delivered</span><b id="got">0</b></div>
+    <div><span>Overflows</span><b id="lost">0</b></div>
+  </div>
+  <div class="board tank" id="board">
+    <canvas id="view" width="1160" height="430" role="img" aria-label="Your sending speed over time, and how full the router’s queue is"></canvas>
+    <div class="cover" id="cover"></div>
+  </div>
+  <p class="key"><span style="--k:var(--pink)">Your speed</span><span style="--k:var(--bad)">Router’s queue</span></p>
+  <div class="row"><button type="button" class="main push" id="push" disabled>Hold to speed up</button></div>
+  <p class="verdict" id="say" aria-live="polite"></p>
+</section>
+<section class="band pop" id="real">
+  <h2>What you were doing</h2>
+  <p>This is TCP’s job, on every connection. Nobody tells it how much room there is, and the answer changes all the time as others come and go. So it speeds up little by little until something is lost, then backs off by half and tries again.</p>
+  <p>The rule is called <b>additive increase, multiplicative decrease</b>. When everyone follows it, they end up sharing a link fairly without ever speaking to each other.</p>
+  <div class="row"><a class="btn main" href="../../essays/tcp/">How TCP works</a><a class="btn" href="../../essays/delay/#queue">Why queues fill up</a><a class="btn" href="../">More games</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../games.js"></script>
+<script src="pipe.js"></script>
+</body>
+</html>

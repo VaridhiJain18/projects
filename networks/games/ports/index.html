@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port panic</title>
+<meta name="description" content="An arcade game about port numbers: catch each message at the right door before it lands.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../games.css">
+<link rel="stylesheet" href="ports.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#play">Play</a><a href="#real">In real life</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Networks</a> / <a href="../">Game zone</a> / Arcade</p>
+    <h1>Port panic</h1>
+    <p class="tagline">Messages are falling. Open the right door before they land.</p>
+  </div>
+</section>
+<section class="band plane play" id="play">
+  <div class="hud">
+    <div><span>Score</span><b id="score">0</b></div>
+    <div><span>Streak</span><b id="streak">0</b></div>
+    <div><span>Level</span><b id="level">1</b></div>
+    <div><span>Missed</span><b class="lives" id="lives" role="img" aria-label="0 of 4 missed"></b></div>
+    <button type="button" id="pause" disabled>Pause</button>
+  </div>
+  <div class="board chute" id="board">
+    <div class="msg" id="msg" hidden></div>
+    <div class="doors" id="doors"></div>
+    <div class="cover" id="cover"></div>
+  </div>
+  <p class="verdict" id="say" aria-live="polite"></p>
+  <label class="check"><input type="checkbox" id="slow"> No rush: messages wait for you</label>
+</section>
+<section class="band pop" id="real">
+  <h2>What you were doing</h2>
+  <p>Your computer makes this choice for every packet that arrives. The port number in the header says which program should get the data, and well-known services keep the same number everywhere, so that clients know where to knock.</p>
+  <p>It never has to guess from the message itself, as you did. It just reads the number.</p>
+  <div class="row"><a class="btn main" href="../../essays/udp/#ports">How ports and sockets work</a><a class="btn" href="../">More games</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../games.js"></script>
+<script src="ports.js"></script>
+</body>
+</html>

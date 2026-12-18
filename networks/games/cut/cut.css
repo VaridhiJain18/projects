@@ -1,0 +1,15 @@
+.opts { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.grid svg { width: 100%; height: auto; max-height: calc(100svh - 150px); }
+.cable { cursor: pointer; outline: none; }
+.cable .hit { stroke: transparent; stroke-width: 34; }
+.cable .seen { stroke: var(--soft); stroke-width: 6; stroke-dasharray: 3 10; stroke-linecap: round; opacity: .75; }
+.cable:hover .seen, .cable:focus-visible .seen { stroke: var(--ink); stroke-width: 9; opacity: 1; }
+.cable.built { cursor: default; } .cable.built .seen { stroke: var(--mint); stroke-width: 11; stroke-dasharray: none; opacity: 1; }
+.cable.cut { cursor: default; } .cable.cut .seen { stroke: var(--bad); stroke-width: 3; stroke-dasharray: 2 14; opacity: .35; }
+.cable.last .seen { filter: drop-shadow(0 0 7px currentColor); }
+.locked .cable { cursor: default; }
+.node { fill: var(--pink); }
+.side { fill: var(--mauve); stroke: var(--pink); stroke-width: 3; }
+.grid text { fill: var(--ink); font: 700 21px var(--display); text-anchor: middle; }
+#say { min-height: 1.4em; margin-top: 8px; }
+@media (max-width: 800px) { .cable .seen { stroke-width: 9; } .cable.built .seen { stroke-width: 15; } .node { r: 13px; } .grid text { font-size: 30px; } .cable .hit { stroke-width: 56; } }

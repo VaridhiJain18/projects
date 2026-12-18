@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning zone</title>
+<meta name="description" content="Playable essays on computer networks, from the application layer down to the signals on the wire.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="../../shared/essay.css">
+<link rel="stylesheet" href="learn.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../">Networks</a>
+  <nav aria-label="Sections"><a href="#essays">Essays</a><a href="#map">Knowledge map</a></nav>
+</header>
+<main>
+
+<section class="top short" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div>
+    <p class="crumbs"><a href="../">Networks</a> / Learning zone</p>
+    <h1>Learning zone</h1>
+    <p class="tagline">Eleven essays you can play with. Read in any order, or follow the trail.</p>
+    <div class="row"><a class="btn main" href="../essays/dns/">Start the trail</a><a class="btn" href="../games/">Go to the game zone</a></div>
+  </div>
+</section>
+
+<section class="band plane" id="essays">
+  <div class="shelf l-app">
+    <div><h2><a href="../layers/application/">Application</a></h2><p>What programs say to each other</p></div>
+    <ul>
+      <li><a href="../essays/dns/">DNS</a><p>How a name turns into an address, and who gets asked on the way.</p></li>
+      <li><a href="../essays/http/">HTTP</a><p>How pages are asked for, why they load slowly, and what cookies do.</p></li>
+      <li><a href="../essays/p2p/">Client-server and peer-to-peer</a><p>One server for everyone, or everyone helping each other.</p></li>
+    </ul>
+  </div>
+  <div class="shelf l-tr">
+    <div><h2><a href="../layers/transport/">Transport</a></h2><p>Which program, and did all of it arrive?</p></div>
+    <ul>
+      <li><a href="../essays/udp/">UDP and ports</a><p>How data reaches the right program, and when no promises is best.</p></li>
+      <li><a href="../essays/reliable/">Reliable delivery</a><p>From one bit across one wire to the whole planet, one fix at a time.</p></li>
+      <li><a href="../essays/tcp/">TCP</a><p>How a stream of bytes arrives complete and in order.</p></li>
+    </ul>
+  </div>
+  <div class="shelf l-net">
+    <div><h2><a href="../layers/network/">Network</a></h2><p>Finding the way across many networks</p></div>
+    <ul>
+      <li><a href="../essays/ip/">IP and routing</a><p>How addresses work, and how a packet finds its way without a map.</p></li>
+    </ul>
+  </div>
+  <div class="shelf l-link">
+    <div><h2><a href="../layers/link/">Link</a></h2><p>One hop, between neighbours</p></div>
+    <ul>
+      <li><a href="../essays/ethernet/">Ethernet</a><p>Switches, sharing a channel and catching damage.</p></li>
+    </ul>
+  </div>
+  <div class="shelf l-phy">
+    <div><h2><a href="../layers/physical/">Physical</a></h2><p>Bits as signals</p></div>
+    <ul>
+      <li><a href="../essays/signals/">Signals</a><p>Turning bits into waves, and reading them through noise.</p></li>
+      <li><a href="../essays/delay/">Bandwidth and delay</a><p>Why “fast” means two things, and why queues explode.</p></li>
+    </ul>
+  </div>
+  <div class="shelf">
+    <div><h2>Across all layers</h2><p>Keeping it all safe</p></div>
+    <ul>
+      <li><a href="../essays/security/">Security</a><p>Keys, signatures and certificates, and what the padlock really means.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="trail">
+  <h2>The trail</h2>
+  <p>Not sure where to begin? This order starts from what you see in a browser and works its way down. Each essay links to the next.</p>
+  <ol class="path">
+    <li><a href="../essays/dns/">DNS</a></li><li><a href="../essays/http/">HTTP</a></li><li><a href="../essays/p2p/">Peer-to-peer</a></li><li><a href="../essays/ip/">IP and routing</a></li><li><a href="../essays/udp/">UDP and ports</a></li><li><a href="../essays/reliable/">Reliable delivery</a></li><li><a href="../essays/tcp/">TCP</a></li><li><a href="../essays/ethernet/">Ethernet</a></li><li><a href="../essays/signals/">Signals</a></li><li><a href="../essays/delay/">Bandwidth and delay</a></li><li><a href="../essays/security/">Security</a></li>
+  </ol>
+</section>
+
+<section class="band pop" id="map">
+  <h2>See how it fits together</h2>
+  <p>The knowledge map links the ideas across all five layers. Explore it, follow a story, or link any two ideas.</p>
+  <div class="row"><a class="btn main" href="../maps/big-picture/">Open the big picture</a><a class="btn" href="../games/quiz/">Test yourself</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../shared/site.js"></script>
+<script src="../../shared/essay.js"></script>
+
+</body>
+</html>

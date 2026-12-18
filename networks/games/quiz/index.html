@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz room</title>
+<meta name="description" content="Networks quizzes, timed or untimed, on your own or live with friends over a direct peer-to-peer connection.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../games.css">
+<link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#play">Play</a><a href="#how">How it connects</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Networks</a> / <a href="../">Game zone</a> / Quiz</p>
+    <h1>Quiz room</h1>
+    <p class="tagline">Race the clock, take your time, or take on your friends.</p>
+  </div>
+</section>
+
+<section class="band plane play" id="play">
+  <div id="setup">
+    <div class="row" role="group" aria-label="Players">
+      <button type="button" data-who="solo">On my own</button>
+      <button type="button" data-who="friends">With friends</button>
+    </div>
+    <div class="toy">
+      <div id="lobby" hidden></div>
+      <div id="settings">
+        <div class="three">
+          <label class="field"><span>Topic</span><select id="topic"></select></label>
+          <label class="field"><span>Questions</span><select id="count"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label>
+          <label class="field"><span>Time per question</span><select id="limit"><option value="0">No timer</option><option value="30">30 seconds</option><option value="15" selected>15 seconds</option><option value="8">8 seconds</option></select></label>
+        </div>
+        <div class="row" style="margin:22px 0 0"><button type="button" class="main" id="start">Start</button><span class="small" id="bestSay"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="round" hidden>
+    <div class="hud">
+      <div><span>Question</span><b id="at"></b></div>
+      <div><span>Score</span><b id="score">0</b></div>
+      <div id="answeredBox"><span>Answered</span><b id="answered"></b></div>
+      <button type="button" id="quit">Stop</button>
+    </div>
+    <div class="clock" id="clock" aria-hidden="true"><i></i></div>
+    <div class="toy card">
+      <p class="small" id="qTopic"></p>
+      <h2 id="qText" tabindex="-1"></h2>
+      <div class="choices" id="choices"></div>
+      <p class="verdict" id="why" aria-live="polite"></p>
+      <div class="row"><button type="button" class="main" id="next" hidden>Next question</button><span class="small" id="waiting"></span></div>
+    </div>
+    <ol class="ranks" id="live"></ol>
+  </div>
+
+  <div id="end" hidden>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <ol class="ranks" id="final"></ol>
+    <div class="row"><button type="button" class="main" id="again">Play again</button></div>
+    <div id="missedBox"><h3>Worth another look</h3><div class="missed" id="missed"></div></div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <h2>No server in the middle</h2>
+  <p>When you play with friends, your browsers connect straight to each other, and the answers go from one to the next. The host’s browser asks the questions and keeps the score. Nothing about your game is stored on this site.</p>
+  <p>This is real peer-to-peer networking, with the same trick for getting through home routers that the essay explains.</p>
+  <div class="row"><a class="btn main" href="../../essays/p2p/#meet">How two strangers connect</a><a class="btn" href="../">More games</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../games.js"></script>
+<script src="../p2p.js"></script>
+<script src="questions.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>
