@@ -1,0 +1,38 @@
+.verdict { font: 700 21px/1.3 var(--display); font-stretch: 88%; min-height: 2.6em; margin: 16px 0 0; color: var(--mint); max-width: 60ch; }
+.verdict.warn { color: var(--bad); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; color: var(--soft); max-width: none; margin: 10px 0 0; }
+.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--k); margin-right: 8px; }
+.toy .small { margin: 14px 0 6px; }
+svg { width: 100%; }
+svg text { font: 500 15px var(--body); fill: var(--soft); }
+
+/* The link, with the data on it */
+.wire { position: relative; height: 34px; margin-top: 18px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+.wire i { position: absolute; inset-block: 5px; left: 0; width: 0; border-radius: 4px; background: var(--pink); }
+.ends { display: flex; justify-content: space-between; margin: 2px 0 14px !important; }
+.split { display: flex; gap: 3px; height: 34px; }
+.split i { border-radius: 6px; background: var(--pink); min-width: 3px; transition: flex-grow .3s var(--ease); }
+.split i + i { background: var(--mint); }
+
+#line { height: 170px; background: var(--plane); border-radius: 10px; }
+#line path { fill: var(--pink); }
+#line .drop { fill: none; stroke: var(--bad); stroke-width: 3; vector-effect: non-scaling-stroke; }
+#curve { background: var(--plane); border-radius: 10px; }
+#curve path { fill: none; stroke: var(--pink); stroke-width: 4; }
+#curve circle { fill: var(--mint); }
+#gantt { background: var(--plane); border-radius: 10px; }
+#gantt rect { fill: var(--pink); } #gantt rect.b { fill: var(--blush); } #gantt rect.h { fill: var(--bad); }
+
+.pipes { display: flex; align-items: center; min-height: 190px; }
+.pipes button { flex: 1; height: var(--h); min-height: 0; border: 0; border-radius: 4px; background: var(--mauve); color: var(--ink); padding: 0; position: relative; display: grid; place-items: center; }
+.pipes button:hover:not(:disabled) { background: var(--pink); color: var(--on-data); }
+.pipes button.now { background: var(--pink); color: var(--on-data); opacity: 1; }
+.pipes button.neck { background: var(--bad); color: var(--on-data); opacity: 1; }
+.pipes b { font: 800 20px/1.1 var(--display); background: var(--bg); color: var(--ink); padding: 5px 8px; border-radius: 8px; text-align: center; }
+.pipes b small { display: block; font: 500 13px/1.2 var(--body); }
+.pipes > i { flex: none; width: 16px; height: 60px; border-radius: 5px; background: var(--soft); }
+@media (max-width: 800px) {
+  .pipes b { font-size: 15px; padding: 4px; } .pipes b small { font-size: 12px; } .pipes > i { width: 7px; }
+  svg text { font-size: 26px; }
+}
+.hero .knobs { grid-template-columns: minmax(0, 1fr); }

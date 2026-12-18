@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client-server and peer-to-peer</title>
+<meta name="description" content="A playable essay on who does the serving: one server for everyone, or everyone helping each other.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="p2p.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#home">Two ways</a><a href="#speed">Speed</a><a href="#swarm">Rare pieces</a><a href="#meet">Meeting</a><a href="#check">Quiz</a></nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/application/">Application layer</a> / Playable essay</p>
+      <h1>P2P</h1>
+      <p class="tagline">P2P, or peer-to-peer, means everyone who takes also gives.</p>
+      <p>Most of the internet is <b>client-server</b>: you ask, and one always-on computer answers. That is simple, until a million people ask at once.</p>
+      <p>Here six people want the same four-piece file. Share it out both ways and count the rounds.</p>
+    </div>
+    <div class="toy">
+      <div class="row" role="group" aria-label="Who does the serving">
+        <button type="button" data-way="cs">Client-server</button>
+        <button type="button" data-way="p2p">Peer-to-peer</button>
+      </div>
+      <svg id="ring" viewBox="0 0 420 330" role="img" aria-label="One source in the middle and six people around it. Filled squares show the pieces each person has."></svg>
+      <div class="row"><button type="button" class="main" id="ringGo">Next round</button><button type="button" id="ringAll">Run to the end</button><button type="button" id="ringReset">Start over</button></div>
+      <p class="say" id="ringSay" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="speed">
+  <h2>What happens when everyone wants it?</h2>
+  <p>One server has to send a full copy to every person, so twice the crowd takes twice as long. In a peer-to-peer crowd, each new person brings their own upload speed with them.</p>
+  <div class="toy">
+    <div class="knobs">
+      <label><span>People who want the file <b id="nV"></b></span><input type="range" id="n" min="1" max="100" value="30"></label>
+      <label><span>Server upload <b id="usV"></b></span><input type="range" id="us" min="10" max="500" step="10" value="100"></label>
+      <label><span>Each person’s upload <b id="upV"></b></span><input type="range" id="up" min="0" max="50" step="1" value="10"></label>
+    </div>
+    <svg id="plot" viewBox="0 0 700 300" role="img" aria-label="Time to give everyone the file, as the crowd grows"></svg>
+    <p class="key"><span style="--k:var(--bad)">Client-server</span><span style="--k:var(--mint)">Peer-to-peer</span></p>
+    <p class="verdict" id="speedSay" aria-live="polite"></p>
+  </div>
+  <p class="small">The file is 1 GB and everyone can download at 100 Mbps. These are the best possible times; real crowds share less neatly.</p>
+  <fieldset class="ask">
+    <legend>In a peer-to-peer crowd, nobody shares: each person’s upload is 0. How long does it take?</legend>
+    <div class="opts">
+      <button type="button" data-ok data-why="With nobody else uploading, the first source must send every copy itself. That is client-server again. Try it: drag the last slider to 0.">As long as client-server</button>
+      <button type="button" data-why="The source could still send every copy itself, slowly.">Forever</button>
+      <button type="button" data-why="The speed-up came from people’s uploads. Without them there is nothing to gain.">Still much faster</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="swarm">
+  <h2>Which piece should you take first?</h2>
+  <p>Files are cut into pieces so that people can trade before they have the whole thing. But people also leave, and take their pieces with them.</p>
+  <p>You have nothing yet. Take one piece per turn. After each turn, somebody may go home. Can you finish the file?</p>
+  <div class="toy">
+    <div class="swarm" id="swarmBox"></div>
+    <p class="small" id="rare"></p>
+    <div class="row"><button type="button" class="main" id="swarmNew">New crowd</button><button type="button" id="trial">Play 1,000 crowds for me</button></div>
+    <p class="verdict" id="swarmSay" aria-live="polite"></p>
+  </div>
+  <p>BitTorrent, the best-known way to share like this, favours the <b>rarest piece first</b>. It also sends most to those who send most back, so that taking without giving is slow.</p>
+</section>
+
+<section class="band plane" id="meet">
+  <h2>How do two strangers connect?</h2>
+  <p>A server is easy to find: it has a public address and never moves. Your laptop sits behind a home router that hides it (<a href="../ip/#nat">NAT</a>) and turns away visitors it didn’t expect. So is your friend’s.</p>
+  <div class="toy">
+    <svg id="punch" viewBox="0 0 640 260" role="img" aria-label="Two laptops, each behind its own router, and a meeting server above them"></svg>
+    <p class="verdict" id="punchSay" aria-live="polite"></p>
+    <div class="row"><button type="button" id="punchBack">Back</button><button type="button" class="main" id="punchNext">Next</button></div>
+  </div>
+  <p>So even peer-to-peer usually needs a server for a moment, just to introduce people. This is how the <a href="../../games/quiz/">quiz room</a> on this site works: the answers go straight between the players.</p>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>Which of these is peer-to-peer at heart?</legend>
+    <div class="opts">
+      <button type="button" data-why="Your browser asks and the website’s server answers. Client-server.">Reading the news</button>
+      <button type="button" data-ok data-why="Each downloader passes pieces on to the others.">Sharing a file with BitTorrent</button>
+      <button type="button" data-why="Your mail waits on a mail server until you fetch it. Client-server.">Checking your email</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>A server uploads at 100 Mbps. It sends a 100 Mb file to 20 people, with no help. What is the shortest possible time?</legend>
+    <div class="opts">
+      <button type="button" data-why="That is the time for one copy.">1 second</button>
+      <button type="button" data-ok data-why="20 copies of 100 Mb is 2,000 Mb, and 2,000 ÷ 100 is 20.">20 seconds</button>
+      <button type="button" data-why="One copy takes 1 second, so 20 copies take 20.">200 seconds</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Two players behind home routers want a direct connection. What does the meeting server give them?</legend>
+    <div class="opts">
+      <button type="button" data-why="It could pass everything along, but then they would not be directly connected.">It carries all their data</button>
+      <button type="button" data-ok data-why="Each learns the public address and port the other can be reached at. Then both send at once.">Each other’s public address and port</button>
+      <button type="button" data-why="The server has no say over anyone’s router.">The passwords to their routers</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../ip/">Next: IP and routing</a><a class="btn" href="../../learn/">All essays</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="p2p.js"></script>
+</body>
+</html>

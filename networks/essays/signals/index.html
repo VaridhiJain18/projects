@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-phy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signals</title>
+<meta name="description" content="A playable essay on the physical layer: turning bits into signals, reading them through noise, and what cables, fibre and radio are each good at.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="signals.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#home">Clocks</a><a href="#levels">Levels</a><a href="#radio">Waves</a><a href="#media">Media</a><a href="#check">Quiz</a></nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/physical/">Physical layer</a> / Playable essay</p>
+      <h1>Signals</h1>
+      <p class="tagline">A bit is an idea. To travel, it has to become a voltage, a flash or a wave.</p>
+      <p>The obvious plan: high for 1, low for 0. But what does the receiver see in a long run of zeros? Nothing changes, so it has to count time by its own clock. And no two clocks agree.</p>
+      <p>Send all zeros and make the receiver’s clock run a little slow.</p>
+    </div>
+    <div class="toy">
+      <div class="row" role="group" aria-label="How bits become a signal">
+        <button type="button" data-code="nrz">High or low</button>
+        <button type="button" data-code="man">Manchester</button>
+      </div>
+      <div class="bits" id="bits" role="group" aria-label="Bits to send. Click to flip."></div>
+      <svg id="line" viewBox="0 0 640 130" role="img" aria-label="The signal on the wire"></svg>
+      <div class="row"><button type="button" id="zeros">All zeros</button><button type="button" id="mix">Mixed bits</button></div>
+      <div class="knobs"><label><span>Receiver’s clock runs slow by <b id="driftV"></b></span><input type="range" id="drift" min="0" max="20" value="8"></label></div>
+      <p class="small">What the receiver reads</p>
+      <div class="bits read" id="read"></div>
+      <p class="say" id="clockSay" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="levels">
+  <h2>Can one signal carry more than one bit?</h2>
+  <p>Yes: use more than two heights. With four heights, each one stands for two bits. With sixteen, four bits. The catch is that the heights sit closer together, so less noise is needed to confuse them.</p>
+  <div class="toy">
+    <div class="row" role="group" aria-label="Number of heights">
+      <button type="button" data-m="2">2 heights</button><button type="button" data-m="4">4</button><button type="button" data-m="8">8</button><button type="button" data-m="16">16</button>
+    </div>
+    <div class="knobs"><label><span>Noise <b id="noiseV"></b></span><input type="range" id="noise" min="0" max="40" value="8"></label></div>
+    <canvas id="scatter" width="1100" height="380" role="img" aria-label="Where each received signal landed"></canvas>
+    <p class="key"><span style="--k:var(--pink)">Read correctly</span><span style="--k:var(--bad)">Read as the wrong height</span></p>
+    <p class="verdict" id="levelSay" aria-live="polite"></p>
+  </div>
+  <p>There is a hard limit here. In 1948 Claude Shannon worked out how much any channel can carry for a given amount of noise. Clever coding gets close to it. Nothing gets past it.</p>
+  <p class="small">For a channel of bandwidth B hertz: capacity = B × log<sub>2</sub>(1 + signal power ÷ noise power), in bits per second.</p>
+  <fieldset class="ask">
+    <legend>You walk away from your Wi-Fi router and it gets slower, but still works. Why slower?</legend>
+    <div class="opts">
+      <button type="button" data-why="Radio waves travel at the speed of light. A few more metres make no difference you could notice.">The signal has further to go</button>
+      <button type="button" data-ok data-why="The signal is weaker, so the same noise matters more. The router switches to a simpler signal with fewer bits in it, which is slower but safer.">It switches to fewer bits per signal</button>
+      <button type="button" data-why="Wi-Fi spreads out on its own. The limit is the noise, not aim.">The router points the other way</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="radio">
+  <h2>You be the receiver</h2>
+  <p>Radio can’t send “high” and “low” directly. It sends a steady wave and changes something about it: its height, its speed, or where in its cycle it starts. Read the bits off this one.</p>
+  <div class="toy">
+    <div class="row" role="group" aria-label="What changes">
+      <button type="button" data-mod="ask">Height</button>
+      <button type="button" data-mod="fsk">Speed</button>
+      <button type="button" data-mod="psk">Starting point</button>
+    </div>
+    <p class="small" id="modSay"></p>
+    <svg id="wave" viewBox="0 0 800 150" role="img" aria-label="A wave carrying six bits"></svg>
+    <div class="bits six" id="guess" role="group" aria-label="Your reading. Click to change."></div>
+    <p class="verdict" id="waveSay" aria-live="polite"></p>
+    <div class="row"><button type="button" class="main" id="waveCheck">Check</button><button type="button" id="waveNew">New message</button></div>
+  </div>
+  <p>The three are called amplitude, frequency and phase shift keying. Wi-Fi changes height and starting point together, which is how it fits 8 or more bits into a single signal.</p>
+</section>
+
+<section class="band plane" id="media">
+  <h2>Copper, glass or air?</h2>
+  <p>Every signal fades as it travels, but at very different rates. Drag the distance and see what is left.</p>
+  <div class="toy">
+    <div class="knobs"><label><span>Distance <b id="distV"></b></span><input type="range" id="dist" min="0" max="140" value="30"></label></div>
+    <div class="row"><button type="button" data-d="14">Across the room</button><button type="button" data-d="60">Across a campus</button><button type="button" data-d="94">To the next city</button><button type="button" data-d="140">Across an ocean</button></div>
+    <div class="media" id="mediaBox"></div>
+    <p class="verdict" id="mediaSay" aria-live="polite"></p>
+  </div>
+  <p class="small">Simplified, with typical values: copper loses about 22 dB per 100 m, glass fibre about 0.2 dB per km, and Wi-Fi indoors about 30 dB each time the distance grows tenfold. Other radio links, such as mobile masts and satellites, use more power and better antennas and reach much further.</p>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>Manchester coding puts a change in the middle of every bit. What does that cost?</legend>
+    <div class="opts">
+      <button type="button" data-ok data-why="The signal may change twice per bit instead of once, so the same wire carries about half as much.">The signal must change up to twice as often</button>
+      <button type="button" data-why="Each bit is still one bit. It just takes two halves to show it.">Every bit has to be sent twice</button>
+      <button type="button" data-why="It is the other way round: the changes let the receiver correct its clock.">The receiver needs a better clock</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>A signal uses 16 different heights and is sent 1,000 times a second. How many bits per second is that?</legend>
+    <div class="opts">
+      <button type="button" data-why="That would be 16 bits per signal, which needs 65,536 heights.">16,000</button>
+      <button type="button" data-ok data-why="16 choices can stand for 4 bits, because 2 × 2 × 2 × 2 = 16.">4,000</button>
+      <button type="button" data-why="That is one bit per signal, which needs only 2 heights.">1,000</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Why does nearly all traffic between continents go through glass fibre?</legend>
+    <div class="opts">
+      <button type="button" data-why="Light in glass is slower than radio in air. It moves at about two thirds of the speed of light in a vacuum.">Light in glass is the fastest signal there is</button>
+      <button type="button" data-ok data-why="A little light survives a long way, so amplifiers can be tens of kilometres apart, and each fibre carries a huge amount.">The signal fades very slowly and carries a lot</button>
+      <button type="button" data-why="Laying a cable across an ocean is expensive. It is worth it because of how much it carries.">Undersea cables are cheap to lay</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../delay/">Next: Bandwidth and delay</a><a class="btn" href="../../learn/">All essays</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="signals.js"></script>
+</body>
+</html>

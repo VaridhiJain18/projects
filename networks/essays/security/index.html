@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network security</title>
+<meta name="description" content="A playable essay on keeping secrets in public: keys, public-key encryption, tampering, signatures, certificates and HTTPS.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="security.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#home">Secrets</a><a href="#pair">Two keys</a><a href="#tamper">Tampering</a><a href="#https">HTTPS</a><a href="#check">Quiz</a></nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / Playable essay</p>
+      <h1>Security</h1>
+      <p class="tagline">Everything you send passes through the hands of strangers. Here is how it stays yours.</p>
+      <p>A packet is like a postcard: every router and Wi-Fi user on the way could read it. So scramble it, in a way that only a <b>key</b> can undo.</p>
+      <p>Start with the oldest way, used by Julius Caesar: shift every letter by the same amount. The key is the size of the shift. Then try to break it.</p>
+    </div>
+    <div class="toy">
+      <label class="write"><span class="small">Alice writes to Bob</span><input type="text" id="msg" maxlength="32" value="meet me at noon" autocomplete="off"></label>
+      <div class="knobs"><label><span>Key: shift by <b id="shiftV"></b></span><input type="range" id="shift" min="0" max="25" value="0"></label></div>
+      <p class="small">What Eve sees on the way</p>
+      <p class="cipher" id="cipher"></p>
+      <div class="row"><button type="button" class="main" id="crack">Be Eve: try every key</button></div>
+      <div class="tries" id="tries" hidden></div>
+      <p class="say" id="cipherSay" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="pair">
+  <h2>How do you share a key with a stranger?</h2>
+  <p>If Alice sends Bob the key, Eve sees that too. The way out, found in the 1970s, is a pair of keys. Bob hands out a <b>public key</b>, which only locks. He keeps the <b>private key</b>, which unlocks.</p>
+  <p>Here is RSA, one such method, with numbers small enough to follow. Build Bob’s keys from two primes, then send him a letter.</p>
+  <div class="toy">
+    <div class="knobs">
+      <label><span>First prime, secret <b id="pV"></b></span><input type="range" id="p" min="0" max="7" value="3"></label>
+      <label><span>Second prime, secret <b id="qV"></b></span><input type="range" id="q" min="0" max="7" value="5"></label>
+      <label class="write"><span>Letter to send</span><input type="text" id="ch" maxlength="1" value="H" autocomplete="off"></label>
+    </div>
+    <div class="keys">
+      <div><h3>Public</h3><p id="pub"></p></div>
+      <div><h3>Private</h3><p id="priv"></p></div>
+    </div>
+    <ol class="maths" id="maths"></ol>
+    <div class="row"><button type="button" id="factor">Be Eve: break it</button></div>
+    <p class="verdict" id="pairSay" aria-live="polite"></p>
+  </div>
+  <p>Methods like this are slow. So in practice they are used once, at the start, to agree on an ordinary shared key. That key then does the rest.</p>
+  <p class="small">Real RSA also adds random padding before locking. Without it, the same letter always gives the same number, and Eve could make a list. Many connections today agree on a key with a different method, Diffie-Hellman, for the same purpose.</p>
+</section>
+
+<section class="band" id="tamper">
+  <h2>Can you tell if someone changed it?</h2>
+  <p>Hiding a message doesn’t stop it being altered. A <b>hash</b> boils any message down to a short code that changes completely if anything in the message does. But who can make the code?</p>
+  <p>Mallory sits in the middle and can change whatever passes. Choose Alice’s protection, then attack it.</p>
+  <div class="toy">
+    <p class="small">Alice sends the message with</p>
+    <div class="row" id="guards" role="group" aria-label="Protection"></div>
+    <div class="post" id="post"></div>
+    <p class="small">Your attack</p>
+    <div class="row" id="attacks" role="group" aria-label="Attack"></div>
+    <p class="verdict" id="tamperSay" aria-live="polite"></p>
+    <table class="grid" id="results"></table>
+  </div>
+  <p>Signing is the key pair used backwards. Alice locks the hash with her <b>private</b> key. Anyone can check it with her public one, but nobody else could have made it.</p>
+  <p class="small">The codes shown come from a small toy hash. Real ones, such as SHA-256, are far longer.</p>
+</section>
+
+<section class="band plane" id="https">
+  <h2>What does the padlock do?</h2>
+  <p>One hole is left. When your bank’s website sends you its public key, how do you know it is the bank’s, and not Mallory’s? A <b>certificate</b> settles it: a trusted organisation has checked who owns the site and signed its key.</p>
+  <p>HTTPS is HTTP with all of this switched on. Switch parts off and see what goes wrong.</p>
+  <div class="toy">
+    <div class="parts" id="parts"></div>
+    <div class="harm" id="harm" aria-live="polite"></div>
+  </div>
+  <p>Notice what the padlock does not say. It means your connection to this site is private and the name is real. It doesn’t mean the site is honest: a scammer can get a certificate for a scam site too.</p>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>You want to send Bob a secret. Which key do you lock it with?</legend>
+    <div class="opts">
+      <button type="button" data-ok data-why="Anyone can lock with it, and only Bob’s private key opens the result.">Bob’s public key</button>
+      <button type="button" data-why="Bob never gives that one out.">Bob’s private key</button>
+      <button type="button" data-why="Then anyone could open it with your public key. That is a signature, not a secret.">Your own private key</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>A download page shows a file’s hash next to the file. What does checking it protect you from?</legend>
+    <div class="opts">
+      <button type="button" data-why="Whoever broke into the site could change the file and the hash together.">Someone who took over the whole page</button>
+      <button type="button" data-ok data-why="If the file was damaged or swapped somewhere else, such as on another download server, the hash won’t match.">A file damaged or swapped on its way to you</button>
+      <button type="button" data-why="The hash only says that the file is the one they meant, not that it is safe.">A harmful file made by the site’s owner</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Alice and Bob share one secret key and use it to protect a contract. Later Alice says she never agreed. Can Bob prove it in court?</legend>
+    <div class="opts">
+      <button type="button" data-why="The code shows that someone with the key made it. Bob has the key too.">Yes, the code proves it</button>
+      <button type="button" data-ok data-why="Bob holds the same key, so he could have made the code himself. A signature would settle it, because only Alice has her private key.">No, he could have made it himself</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../../maps/big-picture/">See how it all connects</a><a class="btn" href="../../games/quiz/">Try the quiz room</a><a class="btn" href="../../learn/">All essays</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="security.js"></script>
+</body>
+</html>

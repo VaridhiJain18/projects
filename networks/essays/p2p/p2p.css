@@ -1,0 +1,52 @@
+.verdict { font: 700 21px/1.3 var(--display); font-stretch: 88%; min-height: 2.6em; margin: 16px 0 0; color: var(--mint); max-width: 60ch; }
+.verdict.warn { color: var(--bad); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; color: var(--soft); max-width: none; margin: 14px 0 0; }
+.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--k); margin-right: 8px; }
+svg text { font: 600 14px var(--body); fill: var(--ink); text-anchor: middle; }
+
+/* Sharing rounds */
+#ring, #punch { width: 100%; }
+#ring .who { fill: var(--bg); stroke: var(--pink); stroke-width: 2; }
+#ring .src { fill: var(--mauve); }
+#ring .full { stroke: var(--mint); stroke-width: 4; }
+#ring .pc { fill: var(--line); }
+#ring .pc.has { fill: var(--pink); }
+#ring .pc.new { fill: var(--mint); }
+#ring .go { stroke: var(--mint); stroke-width: 4; fill: none; stroke-dasharray: 8 8; }
+
+/* Time against crowd size */
+#plot { width: 100%; background: var(--plane); border-radius: 12px; }
+#plot path { fill: none; stroke-width: 4; }
+#plot .axis { stroke: var(--line); stroke-width: 1.5; }
+#plot text { fill: var(--soft); font-weight: 500; }
+#plot text.end { text-anchor: end; } #plot text.start { text-anchor: start; }
+
+/* Crowd with pieces */
+.swarm { display: grid; gap: 8px; }
+.mate { display: grid; grid-template-columns: 90px repeat(6, 1fr); gap: 6px; align-items: center; }
+.mate button, .mate i { display: grid; place-items: center; min-height: 44px; padding: 0; border-radius: 10px; font: 700 18px/1 var(--display); border: 1.5px solid var(--line); }
+.mate i { border-style: dashed; color: transparent; }
+.mate button { border-color: var(--pink); background: var(--plane); }
+.mate button:disabled { opacity: .35; }
+.mate i.mine { background: var(--mint); border: 0; color: var(--on-data); font-style: normal; }
+.mate.gone { opacity: .3; text-decoration: line-through; }
+.mate.you { border-top: 2px solid var(--line); padding-top: 12px; margin-top: 4px; }
+
+/* Meeting through a server */
+#punch rect { fill: var(--plane); stroke: var(--line); stroke-width: 2; }
+#punch rect.hot { stroke: var(--pink); }
+#punch .wire { stroke: var(--line); stroke-width: 2; }
+#punch .go { stroke: var(--mint); stroke-width: 4; fill: none; marker-end: url(#tip); }
+#punch .go.bad { stroke: var(--bad); stroke-dasharray: 6 7; marker-end: url(#tipBad); }
+#punch small, #punch .sub { font-size: 12.5px; fill: var(--soft); font-weight: 500; }
+@media (prefers-reduced-motion: no-preference) {
+  #ring .go { animation: run .6s linear infinite; }
+  #punch .go { animation: show .6s var(--ease); }
+}
+@keyframes run { to { stroke-dashoffset: -16; } }
+@keyframes show { from { opacity: 0; } }
+@media (max-width: 800px) {
+  .mate { grid-template-columns: 52px repeat(6, 1fr); gap: 4px; font-size: 14px; }
+  #punch text { font-size: 17px; } #punch .sub { font-size: 15px; }
+  #plot text { font-size: 22px; }
+}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-phy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandwidth and delay</title>
+<meta name="description" content="A playable essay on speed: how fast bits go out, how long they travel, why queues explode, and why data is cut into packets.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="delay.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#home">Two speeds</a><a href="#queue">Queues</a><a href="#cut">Packets</a><a href="#slow">Bottleneck</a><a href="#check">Quiz</a></nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/physical/">Physical layer</a> / Playable essay</p>
+      <h1>Delay</h1>
+      <p class="tagline">“Fast internet” means two different things, and you can only buy one of them.</p>
+      <p><b>Bandwidth</b> is how many bits go onto the link each second. <b>Propagation delay</b> is how long each bit then takes to travel, and that depends only on distance and the speed of light in the cable.</p>
+      <p>Pick something to send and see which one you are waiting for.</p>
+    </div>
+    <div class="toy">
+      <div class="knobs">
+        <label><span>Size <b id="sizeV"></b></span><input type="range" id="size" min="0" max="7" value="1"></label>
+        <label><span>Bandwidth <b id="rateV"></b></span><input type="range" id="rate" min="0" max="5" value="2"></label>
+        <label><span>Distance <b id="farV"></b></span><input type="range" id="far" min="0" max="5" value="4"></label>
+      </div>
+      <div class="wire" aria-hidden="true"><i id="data"></i></div>
+      <div class="ends small"><span>Sender</span><span>Receiver</span></div>
+      <div class="split" id="split"></div>
+      <p class="key"><span style="--k:var(--pink)">Putting bits on the link</span><span style="--k:var(--mint)">Travelling</span></p>
+      <p class="say" id="homeSay" aria-live="polite"></p>
+      <div class="row"><button type="button" class="main" id="replay">Watch it in slow motion</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="queue">
+  <h2>Why is everything slow at 8 pm?</h2>
+  <p>Packets also wait in line. A router sends one packet at a time, and any others queue up behind it. You might expect a link that is 90% busy to be fine, with 10% to spare. Try it.</p>
+  <div class="toy">
+    <div class="knobs"><label><span>How busy the link is <b id="busyV"></b></span><input type="range" id="busy" min="10" max="120" step="5" value="50"></label></div>
+    <p class="small">Packets waiting, moment by moment</p>
+    <svg id="line" viewBox="0 0 800 170" preserveAspectRatio="none" role="img" aria-label="Queue length over time"></svg>
+    <p class="verdict" id="busySay" aria-live="polite"></p>
+    <p class="small">Average wait at every level of traffic</p>
+    <svg id="curve" viewBox="0 0 800 220" role="img" aria-label="Average wait climbs steeply as the link gets full"></svg>
+  </div>
+  <p>Packets arrive in bunches, not evenly. With time to spare, a bunch clears before the next one comes. Near 100%, it never does, so the line grows until there is no room left and packets are thrown away.</p>
+</section>
+
+<section class="band" id="cut">
+  <h2>Why cut a message into packets?</h2>
+  <p>A router must receive a whole packet before it passes it on. So one huge packet leaves every link but one idle. Cut the message up, and the links can all work at once.</p>
+  <p>Here a 12 kB message crosses three links. Every packet also carries a 40-byte header. How many pieces is best?</p>
+  <div class="toy">
+    <div class="knobs"><label><span>Packets <b id="cutV"></b></span><input type="range" id="pieces" min="1" max="100" value="1"></label></div>
+    <svg id="gantt" viewBox="0 0 800 190" role="img" aria-label="When each packet is on each link"></svg>
+    <p class="verdict" id="cutSay" aria-live="polite"></p>
+    <div class="row"><button type="button" id="best">Show me the best</button></div>
+  </div>
+  <p class="small">Each link runs at 1 Mbps. Travel time is left out, since it is the same however you cut the message.</p>
+</section>
+
+<section class="band plane" id="slow">
+  <h2>Which link would you upgrade?</h2>
+  <p>You have money for one upgrade. It makes a link ten times faster. Choose well.</p>
+  <div class="toy">
+    <div class="pipes" id="pipes"></div>
+    <p class="verdict" id="pipeSay" aria-live="polite"></p>
+    <div class="row"><button type="button" id="pipeNew">Another network</button></div>
+  </div>
+  <p>The speed you really get from end to end is called <b>throughput</b>. It can never beat the slowest link on the path, the <b>bottleneck</b>.</p>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>Your game server is on another continent and feels slow to react. Will a ten times faster plan fix it?</legend>
+    <div class="opts">
+      <button type="button" data-why="Game messages are tiny. Putting them on the link already takes almost no time.">Yes, ten times faster</button>
+      <button type="button" data-ok data-why="The time goes on travelling, and light won’t hurry. A server closer to you would help.">Hardly at all</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>A 1,000-byte packet goes onto a 1 Mbps link. How long until its last bit has left?</legend>
+    <div class="opts">
+      <button type="button" data-why="Check the units: bandwidth counts bits, and there are 8 in a byte.">1 ms</button>
+      <button type="button" data-ok data-why="1,000 bytes is 8,000 bits, and 8,000 ÷ 1,000,000 is 0.008 seconds.">8 ms</button>
+      <button type="button" data-why="Distance affects when the bits arrive, not how long they take to leave.">It depends on the distance</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>Which of the waits can change from one packet to the next on the same path?</legend>
+    <div class="opts">
+      <button type="button" data-why="The cable doesn’t get longer.">Travelling time</button>
+      <button type="button" data-why="For packets of the same size this stays the same.">Time to put it on the link</button>
+      <button type="button" data-ok data-why="It depends on who else is sending at that moment. This is why calls stutter and pings jump around.">Time in queues</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../security/">Next: Security</a><a class="btn" href="../../games/pipe/">Play Fill the pipe</a><a class="btn" href="../../learn/">All essays</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="delay.js"></script>
+</body>
+</html>

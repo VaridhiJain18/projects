@@ -6,7 +6,9 @@ const E = "../../essays/", L = "../../layers/";
 const IDEAS = {
   cookies: ["app", "Cookies", "A small note the server asks your browser to keep and show on every later visit.", E + "http/#cookies", "Play with cookies"],
   http: ["app", "HTTP", "The HyperText Transfer Protocol: how a browser asks for a page and how a server answers.", E + "http/", "Open the HTTP essay"],
-  client: ["app", "Client and server", "One side asks, the other is always there to answer.", L + "application/", "See the application layer"],
+  client: ["app", "Client and server", "One side asks, the other is always there to answer.", E + "p2p/", "Compare the two ways"],
+  p2p: ["app", "Peer-to-peer", "No server in the middle: everyone who takes also gives.", E + "p2p/", "Open the peer-to-peer essay"],
+  https: ["app", "HTTPS", "HTTP inside a private connection, with proof of who is at the other end.", E + "security/#https", "Take HTTPS apart"],
   cache: ["app", "Caching", "Keeping a copy nearby, so the same question isn’t asked twice.", E + "http/#cache", "See what caching saves"],
   dns: ["app", "DNS", "The Domain Name System: turns a name like example.com into an address.", E + "dns/", "Open the DNS essay"],
   sockets: ["app", "Sockets", "The doorway a program uses to hand its data to the transport layer.", E + "udp/#ports", "Fill some sockets"],
@@ -38,10 +40,10 @@ const IDEAS = {
   sw: ["link", "Switches", "A box that joins the devices on one network and learns where each one is.", E + "ethernet/#switch", "Teach a switch"],
   share: ["link", "Sharing a channel", "Taking turns on one wire or radio channel, without a referee.", E + "ethernet/#share", "Watch them clash"],
 
-  signals: ["phy", "Signals", "Bits turned into voltages, light or radio waves.", L + "physical/", "See the physical layer"],
-  noise: ["phy", "Noise", "Interference that can turn a 1 into a 0.", L + "physical/", "Read bits through noise"],
-  media: ["phy", "Cables and radio", "What signals travel through: copper, fibre or air.", L + "physical/", "See the physical layer"],
-  delay: ["phy", "Bandwidth and delay", "How fast bits go out, and how long they take to arrive.", L + "physical/", "See the physical layer"],
+  signals: ["phy", "Signals", "Bits turned into voltages, light or radio waves.", E + "signals/", "Open the Signals essay"],
+  noise: ["phy", "Noise", "Interference that can turn a 1 into a 0.", E + "signals/#levels", "Read through the noise"],
+  media: ["phy", "Cables and radio", "What signals travel through: copper, fibre or air.", E + "signals/#media", "Compare them"],
+  delay: ["phy", "Bandwidth and delay", "How fast bits go out, and how long they take to arrive.", E + "delay/", "Open the essay"],
 };
 
 /* Each link reads as a sentence: [idea, words in between, idea] */
@@ -50,6 +52,11 @@ const LINKS = [
   ["http", "usually travels over", "tcp"],
   ["http", "is a conversation between", "client"],
   ["cookies", "give a memory to", "http"],
+  ["https", "keeps outsiders from reading", "http"],
+  ["https", "keeps thieves from stealing", "cookies"],
+  ["https", "starts after the", "handshake"],
+  ["p2p", "shares out the work of", "client"],
+  ["p2p", "has to find a way through", "nat"],
   ["http", "avoids repeat downloads with", "cache"],
   ["dns", "saves repeat lookups with", "cache"],
   ["dns", "turns names into", "addr"],
