@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networks: the big picture</title>
+<meta name="description" content="An interactive knowledge map of computer networks: 34 ideas across five layers, and how each one depends on the others.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#map">Map</a><a href="#check">Check yourself</a></nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div>
+    <p class="crumbs"><a href="../../">Networks</a> / Knowledge map</p>
+    <h1>The big picture</h1>
+    <p class="tagline">34 ideas in networks, and how each one leans on the others.</p>
+    <p>Pick an idea, follow a story, or find out what links any two of them.</p>
+    <a class="btn main" href="#map">Open the map</a>
+  </div>
+</section>
+
+<section class="band plane" id="map">
+  <h2>How it all connects</h2>
+  <div class="row" role="group" aria-label="Ways to use the map" id="modes">
+    <button type="button" data-mode="explore" aria-pressed="true">Explore</button>
+    <button type="button" data-mode="story" aria-pressed="false">Follow a story</button>
+    <button type="button" data-mode="link" aria-pressed="false">Link two ideas</button>
+  </div>
+  <div class="tools" id="storyTools" hidden><div class="row" id="stories" role="group" aria-label="Stories"></div></div>
+  <div class="tools" id="linkTools" hidden>
+    <div class="row">
+      <label>From <select id="from"></select></label>
+      <label>to <select id="to"></select></label>
+      <button type="button" id="surprise">Surprise me</button>
+    </div>
+  </div>
+  <div class="atlas">
+    <div class="chart" id="chart"><svg id="lines" aria-hidden="true"></svg></div>
+    <aside class="detail" id="detail" aria-live="polite" aria-label="About this idea"></aside>
+  </div>
+  <p class="small progress"><span id="known"></span> <button type="button" id="forget" hidden>Clear ticks</button></p>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>A router’s queue is full and it drops a TCP packet. Who sends the data again?</legend>
+    <div class="opts">
+      <button type="button" data-why="The router has already thrown the packet away and keeps no copy. IP makes no promise to deliver.">The router</button>
+      <button type="button" data-ok data-why="TCP at the sending end keeps a copy until it is acknowledged. The routers in between don’t need to help.">The sender</button>
+      <button type="button" data-why="The link layer did its job: the packet reached the router safely and was dropped after that.">The last link</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>A packet crosses three routers, with no NAT on the way. Which address is replaced on every hop?</legend>
+    <div class="opts">
+      <button type="button" data-why="The destination IP address names the far end, so it stays the same all the way.">The destination IP address</button>
+      <button type="button" data-ok data-why="Each hop is a new link, so the packet goes into a new frame, addressed to the next device on that link.">The destination MAC address</button>
+      <button type="button" data-why="Ports belong to the programs at the two ends. Routers have no need to change them here.">The destination port</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../../#all">Essays and games</a><a class="btn" href="../../#layers">The five layers</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="map.js"></script>
+</body>
+</html>
