@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UDP and ports</title>
+<meta name="description" content="A playable essay on UDP, the User Datagram Protocol: ports, sockets, checksums, and when sending without promises is the right choice.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="udp.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections">
+    <a href="#ports">Ports</a><a href="#sum">Checksum</a><a href="#call">Live call</a><a href="#who">Who uses it</a><a href="#check">Quiz</a>
+  </nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div>
+      <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/transport/">Transport layer</a> / Playable essay</p>
+      <h1>UDP</h1>
+      <p class="tagline">UDP, the User Datagram Protocol, sends a message once and makes no promises.</p>
+      <p><a href="../ip/">IP</a> brings a packet to the right computer. But which program on it should get the data? UDP answers that with two port numbers, and adds little else.</p>
+      <p>It is about the smallest useful thing you can put on top of IP. Sometimes that is exactly what you want.</p>
+    </div>
+    <div class="toy">
+      <label class="write"><span class="small">Type a message</span><input type="text" id="text" maxlength="60" value="where is example.com?" autocomplete="off"></label>
+      <p class="small">What UDP sends. Click any part.</p>
+      <div class="dgram" id="dgram" role="group" aria-label="Parts of the datagram"></div>
+      <p class="say" id="partSay" aria-live="polite"></p>
+      <div class="meters">
+        <div><span>UDP header <b>8 bytes</b></span><i id="udpB"></i></div>
+        <div><span>TCP header <b>at least 20 bytes</b></span><i id="tcpB"></i></div>
+      </div>
+      <p class="small" id="share"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="ports">
+  <h2>Which program is it for?</h2>
+  <p>A program opens a <b>socket</b>, a doorway to the network, and ties it to a port number. Whatever arrives for that port goes through that doorway.</p>
+  <p>UDP and TCP sort their arrivals differently. Send a few messages to the same server each way, and watch how many doorways it needs.</p>
+  <div class="toy">
+    <div class="row" role="group" aria-label="Protocol">
+      <button type="button" data-proto="udp">UDP, port 53</button>
+      <button type="button" data-proto="tcp">TCP, port 443</button>
+    </div>
+    <p class="small">Send a message from</p>
+    <div class="row" id="senders" role="group" aria-label="Send from"></div>
+    <div class="label" id="label"></div>
+    <p class="small">Sockets on the server</p>
+    <div class="sockets" id="sockets"></div>
+    <p class="verdict" id="portSay" aria-live="polite"></p>
+    <div class="row"><button type="button" id="wrong">Send to a port nobody is using</button><button type="button" id="portReset">Start over</button></div>
+  </div>
+  <p>Your own computer does the same in reverse. Each time a program sends, it is usually given a spare port of its own, like 50001. The reply comes back to that number, so two tabs never get each other’s pages.</p>
+  <fieldset class="ask">
+    <legend>1,000 people ask a DNS server a question over UDP. How many sockets does the server need for them?</legend>
+    <div class="opts">
+      <button type="button" data-ok data-why="UDP sorts by destination port alone. Every question lands in the same socket, and the sender’s address says where to reply.">1</button>
+      <button type="button" data-why="That would be TCP, which keeps a socket for each conversation. UDP has no conversations to keep apart.">1,000</button>
+      <button type="button" data-why="Port 53 is the number of the door, not how many doors there are.">53</button>
+    </div>
+  </fieldset>
+</section>
+
+<section class="band" id="sum">
+  <h2>Was it damaged?</h2>
+  <p>UDP does make one check. The sender adds up the data in 16-bit pieces, flips every bit of the total, and sends that as the <b>checksum</b>. The receiver adds up everything, checksum included. If nothing changed, the answer is all 1s.</p>
+  <p>Here it is with 8-bit pieces, so it fits on your screen. Click bits to flip them, as noise would.</p>
+  <div class="toy">
+    <div class="adder" id="adder"></div>
+    <p class="verdict" id="sumSay" aria-live="polite"></p>
+    <div class="row"><button type="button" id="fool">Fool it</button><button type="button" id="sumNew">New message</button><button type="button" id="sumReset">Undo all flips</button></div>
+  </div>
+  <p>When the sum is wrong, UDP normally throws the message away. It does not repair it or ask for another, and the program is not told.</p>
+  <p class="small">The real checksum also covers the IP addresses, so a message delivered to the wrong computer is caught too. With IPv4 the sender may leave it out; with IPv6 it is normally required.</p>
+</section>
+
+<section class="band plane" id="call">
+  <h2>Why not always use TCP?</h2>
+  <p>TCP sends lost data again, and holds back everything behind it until the gap is filled. For a file, that is perfect. For a live voice, a word that arrives late is no use to anyone.</p>
+  <p>Below is one second of talking, cut into 50 slices. The same slices get lost both ways.</p>
+  <div class="toy">
+    <div class="row" role="group" aria-label="What you are sending">
+      <button type="button" data-kind="voice">A live call</button>
+      <button type="button" data-kind="file">A file</button>
+    </div>
+    <div class="knobs">
+      <label><span>Packets lost <b id="lossV"></b></span><input type="range" id="loss" min="0" max="20" step="1" value="6"></label>
+      <label><span>Travel time, one way <b id="delayV"></b></span><input type="range" id="delay" min="10" max="200" step="10" value="60"></label>
+    </div>
+    <div class="row"><button type="button" class="main" id="callGo">Send it</button><button type="button" id="callNew">Lose different packets</button></div>
+    <div class="lanes" id="lanes"></div>
+    <p class="key"><span style="--k:var(--pink)">Received</span><span style="--k:var(--mint)">Sent again</span><span style="--k:var(--bad)" id="gapKey">Silence</span></p>
+    <p class="verdict" id="callSay" aria-live="polite"></p>
+  </div>
+  <p class="small">Simplified: the listener starts with 40 ms of sound in hand, and TCP notices a loss 60 ms after the slice was due, then needs one round trip to replace it.</p>
+</section>
+
+<section class="band" id="who">
+  <h2>Pick the right one</h2>
+  <p>Think about what hurts more: a missing piece, or a late one?</p>
+  <div class="toy"><div class="picks" id="picks"></div><p class="verdict" id="pickSay" aria-live="polite"></p></div>
+  <p>There is a third way: start from UDP and add only the promises you need. <b>QUIC</b>, which carries the newest version of HTTP, does this. It resends lost data like TCP, but a loss in one file no longer holds up the others.</p>
+</section>
+
+<section class="band pop" id="check">
+  <h2>Check yourself</h2>
+  <fieldset class="ask">
+    <legend>Two tabs on your laptop have the same site open over TCP. What differs between the two connections?</legend>
+    <div class="opts">
+      <button type="button" data-why="Both tabs are on the same laptop, so the address is the same.">Your IP address</button>
+      <button type="button" data-why="Both talk to the same service, so both use the same port at the server.">The server’s port</button>
+      <button type="button" data-ok data-why="Each connection gets its own port on your side. That one number keeps the two apart.">Your port</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>A UDP header says the length is 20. How many bytes of data are inside?</legend>
+    <div class="opts">
+      <button type="button" data-why="The length counts the header as well as the data.">20</button>
+      <button type="button" data-ok data-why="The length covers the whole datagram, and 8 of those bytes are the header.">12</button>
+      <button type="button" data-why="That would be a 20-byte header, which is TCP’s. UDP’s is 8 bytes.">0</button>
+    </div>
+  </fieldset>
+  <fieldset class="ask">
+    <legend>You send a UDP message and it gets lost. Who finds out?</legend>
+    <div class="opts">
+      <button type="button" data-why="UDP keeps no copy and expects no reply, so it has no way to notice.">UDP on your computer</button>
+      <button type="button" data-why="A receiver can’t miss what it never knew was coming, unless the program numbers its messages.">UDP at the other end</button>
+      <button type="button" data-ok data-why="If the program cares, it must notice for itself. A DNS lookup, for example, waits a while and asks again.">Nobody, unless the program checks</button>
+    </div>
+  </fieldset>
+  <div class="row"><a class="btn main" href="../reliable/">Next: Reliable delivery</a><a class="btn" href="../../">Back to Networks</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="udp.js"></script>
+</body>
+</html>

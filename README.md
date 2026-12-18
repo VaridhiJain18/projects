@@ -8,7 +8,7 @@ Each topic has its own colour: Networks is blue, and each of its five layers has
 
 | Topic | Playable essays | Games | Knowledge maps |
 |---|---|---|---|
-| [Networks](networks/) | [DNS](networks/essays/dns/), [HTTP](networks/essays/http/), [IP and routing](networks/essays/ip/), [Reliable delivery](networks/essays/reliable/), [TCP](networks/essays/tcp/) | [Be the router](networks/games/router/) | [The big picture](networks/maps/big-picture/) |
+| [Networks](networks/) | [DNS](networks/essays/dns/), [HTTP](networks/essays/http/), [IP and routing](networks/essays/ip/), [UDP and ports](networks/essays/udp/), [Reliable delivery](networks/essays/reliable/), [TCP](networks/essays/tcp/) | [Be the router](networks/games/router/) | [The big picture](networks/maps/big-picture/) |
 
 ## Run it
 
@@ -29,6 +29,7 @@ networks/
   essays/dns/         one folder per essay
   essays/http/
   essays/ip/
+  essays/udp/
   essays/reliable/
   essays/tcp/
   games/router/       one folder per game
