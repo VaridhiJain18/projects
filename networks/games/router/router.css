@@ -1,0 +1,83 @@
+h1 { font-size: clamp(64px, 12vw, 170px); }
+#game { padding-top: 76px; padding-bottom: 40px; scroll-margin-top: -76px; }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; }
+.levels button { padding-inline: 14px; font-size: 15px; }
+.levels button.won::after { content: " ✓"; }
+
+.hud { display: flex; flex-wrap: wrap; gap: 8px 36px; align-items: center; margin-top: 18px; }
+.hud span { display: block; font-size: 14px; color: var(--soft); line-height: 1.2; }
+.hud b { display: block; min-width: 2.4ch; font: 800 30px/1.1 var(--display); font-stretch: 86%; font-variant-numeric: tabular-nums; }
+.hud #pause { margin-left: auto; }
+.lives { display: flex !important; gap: 5px; height: 33px; align-items: center; }
+.lives i { width: 15px; height: 15px; border-radius: 4px; border: 2px solid var(--bad); }
+.lives i.gone { background: var(--bad); }
+
+/* Waiting packets; the next one to be served is on the left */
+.queue { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.queue i { height: 34px; border-radius: 8px; border: 1.5px dashed var(--line); display: grid; place-items: center; font: 600 14px/1 var(--body); font-variant-numeric: tabular-nums; overflow: hidden; }
+.queue i.full { background: var(--mauve); border: 1.5px solid var(--pink); }
+.queue.tight i.full { background: color-mix(in srgb, var(--bad) 30%, var(--bg)); border-color: var(--bad); }
+
+.stage-box { position: relative; display: grid; grid-template: "n n n" 1fr "w c e" 1.2fr "s s s" 1fr / minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: center; justify-items: center; height: clamp(380px, 100svh - 370px, 520px); margin-top: 12px; padding: 16px; border-radius: 22px; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--pink) 16%, var(--bg)), var(--bg) 70%); border: 1px solid var(--line); overflow: hidden; outline-offset: 4px; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wires path { stroke: var(--mauve); stroke-width: 5; vector-effect: non-scaling-stroke; stroke-dasharray: 14 10; fill: none; }
+.wires path.down { stroke: var(--bad); stroke-dasharray: 3 12; animation: none; }
+.exit { position: relative; width: 100%; max-width: 270px; min-height: 84px; padding: 10px 12px; border-radius: 16px; background: var(--plane); color: var(--ink); text-align: center; font-variant-numeric: tabular-nums; }
+.exit[data-x="N"] { grid-area: n; } .exit[data-x="E"] { grid-area: e; } .exit[data-x="S"] { grid-area: s; } .exit[data-x="W"] { grid-area: w; }
+.exit em { display: block; font: 700 15px/1.3 var(--body); color: var(--pink); }
+.exit b { display: block; font: 800 22px/1.2 var(--display); font-stretch: 84%; }
+.exit:hover:not(:disabled) { background: var(--mauve); color: var(--ink); }
+.exit.right { background: var(--pink); color: var(--on-data); }
+.exit.right em { color: inherit; }
+.exit.hint { border-color: var(--ink); box-shadow: 0 0 0 4px var(--pink); }
+.exit.down { border-color: var(--bad); border-style: dashed; opacity: 1; }
+.exit.down em, .exit.down b { color: var(--bad); }
+.core { grid-area: c; position: relative; display: grid; gap: 10px; justify-items: center; width: 100%; }
+.pkt { width: 100%; max-width: 290px; min-height: 82px; padding: 12px 8px; border-radius: 14px; background: var(--pink); color: var(--on-data); display: grid; place-content: center; text-align: center; font: 800 clamp(22px, 3.2vw, 36px)/1.1 var(--display); font-stretch: 82%; font-variant-numeric: tabular-nums; }
+.pkt small { font: 600 15px/1.3 var(--body); }
+.pkt.old { background: var(--bad); }
+.pkt.none { background: none; border: 2px dashed var(--line); color: var(--soft); font: 500 16px/1.3 var(--body); }
+.pkt.fly { position: absolute; z-index: 3; pointer-events: none; }
+#drop { background: var(--bg); border-color: var(--bad); color: var(--bad); }
+#drop[hidden] { display: none; }
+#drop:hover:not(:disabled) { background: var(--bad); color: var(--on-data); }
+
+.cover { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); overflow-y: auto; }
+.cover[hidden] { display: none; }
+.cover .card { max-width: 560px; text-align: center; }
+.cover h2 { font-size: clamp(32px, 4.4vw, 52px); margin-bottom: .3em; }
+.cover p { margin-inline: auto; }
+.cover .row { justify-content: center; margin-bottom: 0; }
+.verdict { font: 700 21px/1.3 var(--display); font-stretch: 88%; min-height: 2.6em; margin: 14px auto 0; max-width: 1160px !important; color: var(--blush); }
+.verdict.warn { color: var(--bad); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.tip { padding: 22px; border-radius: 16px; background: var(--plane); border: 1px solid var(--line); border-top: 5px solid var(--pink); }
+.tip p { margin: 0; color: var(--soft); }
+.tip b { color: var(--ink); }
+.tip h3 { margin-bottom: .3em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .playing .wires path:not(.down) { animation: flow 1s linear infinite; }
+  .shake { animation: shake .35s; }
+}
+@keyframes flow { to { stroke-dashoffset: -24; } }
+@keyframes shake { 20%, 60% { translate: -7px 0; } 40%, 80% { translate: 7px 0; } }
+
+@media (max-width: 800px) {
+  #game { padding-top: 76px; }
+  .levels { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .levels button { flex: none; padding-inline: 14px; }
+  .hud { flex-wrap: nowrap; gap: 12px; margin-top: 12px; }
+  .hud b { font-size: 21px; white-space: nowrap; } .hud span { font-size: 13px; }
+  .hud #pause { flex: none; padding-inline: 12px; font-size: 15px; }
+  .lives { gap: 2px; } .lives i { width: 8px; height: 15px; border-width: 1.5px; border-radius: 3px; }
+  .queue i { font-size: 0; height: 22px; }
+  .stage-box { padding: 10px; gap: 8px; height: 420px; }
+  .exit { padding: 8px 4px; min-height: 72px; }
+  .exit[data-x="N"], .exit[data-x="S"] { max-width: 180px; }
+  .exit b { font-size: 16px; }
+  .pkt { font-size: 19px; min-height: 74px; padding-inline: 4px; }
+  .cover { padding: 12px; }
+  .cover p { font-size: 16px; line-height: 1.45; }
+}

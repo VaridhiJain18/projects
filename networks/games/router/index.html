@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" class="t-net l-net">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Be the router</title>
+<meta name="description" content="A game about forwarding packets: read the address, pick the way out, and keep the queue from overflowing.">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="../../../shared/icon-net.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="router.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Networks</a>
+  <nav aria-label="Sections"><a href="#game">Play</a><a href="#how">How to play</a><a href="#real">In real life</a></nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="net" aria-hidden="true"></canvas>
+  <div>
+    <p class="crumbs"><a href="../../">Networks</a> / <a href="../../layers/network/">Network layer</a> / Game</p>
+    <h1>Be the router</h1>
+    <p class="tagline">Packets keep coming. Send each one the right way before your queue fills up.</p>
+    <p>Six levels, each adding one thing that real routers deal with. No networking knowledge needed for the first.</p>
+    <div class="row"><a class="btn main" href="#game" id="heroPlay">Play</a><a class="btn" href="#how">How to play</a></div>
+  </div>
+</section>
+
+<section class="band plane" id="game">
+  <div class="levels" id="levels" role="group" aria-label="Levels"></div>
+  <div class="hud">
+    <div><span>Score</span><b id="score">0</b></div>
+    <div><span>Streak</span><b id="streak">0</b></div>
+    <div><span id="doneName">Sent</span><b id="done">0</b></div>
+    <div><span>Lost</span><b class="lives" id="lives" role="img" aria-label="0 of 5 lost"></b></div>
+    <button type="button" id="pause" disabled>Pause</button>
+  </div>
+  <div class="queue" id="queue" aria-hidden="true"></div>
+  <div class="stage-box" id="stage" tabindex="-1" aria-label="The router">
+    <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-w="N" d="M50 50V8"/><path data-w="E" d="M50 50H92"/><path data-w="S" d="M50 50V92"/><path data-w="W" d="M50 50H8"/></svg>
+    <button type="button" class="exit" data-x="N"></button>
+    <button type="button" class="exit" data-x="W"></button>
+    <div class="core"><div class="pkt" id="pkt"></div><button type="button" id="drop" hidden>Drop it</button></div>
+    <button type="button" class="exit" data-x="E"></button>
+    <button type="button" class="exit" data-x="S"></button>
+    <div class="cover" id="cover"><div class="card"></div></div>
+  </div>
+  <p class="verdict" id="msg" aria-live="polite"></p>
+  <label class="check"><input type="checkbox" id="calmMode"> No rush: the next packet waits for you</label>
+</section>
+
+<section class="band" id="how">
+  <h2>How to play</h2>
+  <div class="cards">
+    <div class="tip"><h3>Read</h3><p>The packet in the middle shows where it wants to go, such as 10.2.7.31.</p></div>
+    <div class="tip"><h3>Match</h3><p>Each exit lists the networks it leads to. <b>10.2.0.0/16</b> means “starts with 10.2”. <b>10.2.7.0/24</b> means “starts with 10.2.7”.</p></div>
+    <div class="tip"><h3>Send</h3><p>Click or tap the exit, or use the arrow keys. Space drops a packet, once a level asks for it. P pauses.</p></div>
+    <div class="tip"><h3>Hurry</h3><p>If the queue is full, new packets are lost. So are packets sent the wrong way. Lose five and the level ends.</p></div>
+  </div>
+  <p>Five right in a row doubles your points. Ten triples them, and fifteen makes it four times.</p>
+</section>
+
+<section class="band pop" id="real">
+  <h2>What you were doing</h2>
+  <p>Real routers make these same choices, millions of times a second, in hardware. They compare the address with a table, let the longest match win, lower the TTL, and drop what they must.</p>
+  <p>They also lose packets exactly as you did: the queue fills, and the newest arrival has nowhere to go. IP never says sorry. It is up to the two ends to notice and send again.</p>
+  <div class="row"><a class="btn main" href="../../essays/ip/#forward">How the longest match works</a><a class="btn" href="../../essays/reliable/">How lost packets come back</a><a class="btn" href="../../">Back to Networks</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="router.js"></script>
+</body>
+</html>
