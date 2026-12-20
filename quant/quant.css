@@ -1,0 +1,8 @@
+.jar { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(20px, 5vw, 64px); align-items: center; }
+#jar { width: 100%; }
+button.buy { border-color: var(--mint); color: var(--mint); } button.sell { border-color: var(--bad); color: var(--bad); }
+button.buy:hover:not(:disabled), button.buy[aria-pressed="true"] { background: var(--mint); color: var(--on-data); }
+button.sell:hover:not(:disabled), button.sell[aria-pressed="true"] { background: var(--bad); color: var(--on-data); }
+.pay { font: 800 clamp(28px, 4vw, 46px)/1.1 var(--display); font-stretch: 86%; color: var(--mint); margin: 0; min-height: 2.2em; } .pay.down { color: var(--bad); }
+[hidden] { display: none !important; }
+@media (max-width: 800px) { .jar { grid-template-columns: minmax(0, 1fr); } #jar { width: 170px; margin-inline: auto; } }

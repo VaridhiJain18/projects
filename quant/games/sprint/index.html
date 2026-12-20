@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" class="t-quant" data-topic="quant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum sprint</title>
+<meta name="description" content="Race through mental arithmetic, on your own or against friends with the same sums.">
+<meta name="theme-color" content="#06110d">
+<link rel="icon" href="../../../shared/icon-quant.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../../../shared/games/games.css">
+<link rel="stylesheet" href="sprint.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Quant</a>
+  <nav aria-label="Sections"><a href="#play">Play</a><a href="#how">Shortcuts</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Quant</a> / Sum sprint</p>
+    <h1>Sum sprint</h1>
+    <p class="tagline">As many as you can before the clock runs out.</p>
+  </div>
+</section>
+
+<section class="band plane play" id="play">
+  <div id="setup">
+    <div class="row" role="group" aria-label="Players" id="who"></div>
+    <div class="toy">
+      <div id="lobby" hidden></div>
+      <div id="settings">
+        <div class="four">
+          <label class="field"><span>Level</span><select id="level"></select></label>
+          <label class="field"><span>Time</span><select id="secs"><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
+          <label class="field"><span>Computer rival</span><select id="rival"><option value="none">None</option><option value="steady">Steady</option><option value="quick">Quick</option><option value="wild">Lightning</option></select></label>
+        </div>
+        <div class="row" style="margin:22px 0 0"><button type="button" class="main" id="start">Start</button><span class="small" id="bestSay"></span></div>
+      </div>
+    </div>
+    <p>Just type. The next sum appears as soon as your answer is right. Skipping one costs a point. Friends all get the same sums.</p>
+  </div>
+
+  <div id="round" hidden>
+    <div class="hud">
+      <div><span>Seconds</span><b id="left"></b></div>
+      <div><span>Score</span><b id="score">0</b></div>
+      <button type="button" id="quit">Stop</button>
+    </div>
+    <div class="clock" id="clock" aria-hidden="true"><i></i></div>
+    <div class="sum" id="card">
+      <p id="sum" aria-live="polite"></p>
+      <form id="form"><input type="text" id="input" inputmode="decimal" autocomplete="off" aria-label="Your answer"><button type="button" id="pass">Skip</button></form>
+    </div>
+    <ol class="ranks" id="live"></ol>
+  </div>
+
+  <div id="end" hidden>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <ol class="ranks" id="final"></ol>
+    <div class="row"><button type="button" class="main" id="again">Play again</button></div>
+    <div id="slowBox"><h3>The ones that slowed you down</h3><ul class="slow" id="slow"></ul></div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <h2>Shortcuts worth having</h2>
+  <div class="tips">
+    <div><h3>Swap percentages</h3><p>16% of 25 is the same as 25% of 16. That’s 4.</p></div>
+    <div><h3>Squares near a round number</h3><p>19² is 20² − 20 − 19 = 361.</p></div>
+    <div><h3>Split the awkward one</h3><p>23 × 17 is 23 × 20 − 23 × 3 = 460 − 69 = 391.</p></div>
+    <div><h3>Meet in the middle</h3><p>18 × 22 is 20² − 2² = 396. It works for any two numbers the same distance from a round one.</p></div>
+  </div>
+  <p>Trading firms often give applicants a timed arithmetic test. Machines do the sums on the job, but a trader who can tell at a glance that a price looks wrong has a head start.</p>
+  <div class="row"><a class="btn main" href="../pit/">Into the pit</a><a class="btn" href="../../">All Quant games</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../../../shared/games/games.js"></script>
+<script src="../../../shared/games/p2p.js"></script>
+<script src="../../../shared/games/table.js"></script>
+<script src="sprint.js"></script>
+</body>
+</html>

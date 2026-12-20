@@ -1,0 +1,24 @@
+/* The number line, with the maker's two prices on it */
+.line { position: relative; height: 112px; margin-block: 8px 20px; }
+.line::before { content: ""; position: absolute; inset: 52px 0 auto; height: 8px; border-radius: 4px; background: var(--line); }
+.line > span { position: absolute; top: 72px; font-size: 15px; color: var(--soft); } .line > span:last-of-type { right: 0; }
+.spread { position: absolute; top: 40px; height: 32px; min-width: 6px; border-radius: 8px; background: linear-gradient(90deg, var(--bad), var(--pink) 30% 70%, var(--mint)); transition: left .25s var(--ease); }
+.spread p { position: absolute; bottom: 100%; left: 50%; margin: 0; padding-bottom: 6px; display: flex; gap: 14px; justify-content: space-between; min-width: 100%; width: max-content; font: 800 20px/1 var(--display); }
+.spread b:first-child { color: var(--bad); } .spread b:last-child { color: var(--mint); }
+.pin { position: absolute; top: 30px; height: 52px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); font-size: 0; }
+.pin::before { content: ""; position: absolute; inset: -9px auto auto -6px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+
+.floor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+#step { min-height: 1.3em; margin: 0 0 16px; font-size: 25px; color: var(--blush); }
+#step:empty { display: none; }
+.big { font: 800 64px/1 var(--display); color: var(--pink); margin: 0; }
+.now { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.now button { min-height: 88px; border-radius: 16px; display: grid; place-content: center; gap: 3px; }
+.now b { font: 800 30px/1 var(--display); }
+.now .buy:not(:disabled) { background: var(--mint); color: var(--on-data); } .now .sell:not(:disabled) { background: var(--bad); color: var(--on-data); }
+.chips { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 8px; } .chips:empty { display: none; }
+.chips li { padding: 5px 13px; border-radius: 9px; background: var(--plane); border: 1px solid var(--line); }
+#settled:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+@media (max-width: 800px) { #settled:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 14px; } #step { font-size: 21px; } .spread p { font-size: 17px; } }
+.hints:empty { display: none; }
+#quoteSay { min-height: 0; }

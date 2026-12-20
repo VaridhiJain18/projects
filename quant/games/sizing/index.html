@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" class="t-quant" data-topic="quant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Size your bet</title>
+<meta name="description" content="Everyone gets the same bets and the same luck. The only choice is how much to risk.">
+<meta name="theme-color" content="#06110d">
+<link rel="icon" href="../../../shared/icon-quant.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../../../shared/games/games.css">
+<link rel="stylesheet" href="../trade.css">
+<link rel="stylesheet" href="sizing.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Quant</a>
+  <nav aria-label="Sections"><a href="#play">Play</a><a href="#how">The formula</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Quant</a> / Size your bet</p>
+    <h1>Size your bet</h1>
+    <p class="tagline">Same bets, same luck for everyone. The only choice is how much.</p>
+  </div>
+</section>
+
+<section class="band plane play" id="play">
+  <div id="setup">
+    <div class="row" role="group" aria-label="Players" id="who"></div>
+    <div class="toy">
+      <div id="lobby" hidden></div>
+      <div id="settings">
+        <div class="four">
+          <label class="field"><span>Bets</span><select id="rounds"><option>5</option><option selected>10</option><option>15</option><option>30</option></select></label>
+          <label class="field"><span>Time per bet</span><select id="secs"><option value="0">No timer</option><option value="30">30 seconds</option><option value="20" selected>20 seconds</option><option value="10">10 seconds</option></select></label>
+        </div>
+        <div class="row" style="margin:22px 0 0"><button type="button" class="main" id="start">Start</button><span class="small" id="bestSay"></span></div>
+      </div>
+    </div>
+    <div class="tips">
+      <div><h3>1. Work out the odds</h3><p>Is the bet any good? About one in four has the odds against you.</p></div>
+      <div><h3>2. Choose how much</h3><p>Risk any part of your purse, or sit it out. Everyone starts with 1,000 chips.</p></div>
+      <div><h3>3. Grow the purse</h3><p>Wins and losses multiply. You’re up against a formula, a bold bot and a careful one.</p></div>
+    </div>
+  </div>
+
+  <div id="round" hidden>
+    <div class="hud">
+      <div><span>Bet</span><b id="at"></b></div>
+      <div><span>Your purse</span><b id="score"></b></div>
+      <button type="button" id="quit">Stop</button>
+    </div>
+    <div class="clock" id="clock" aria-hidden="true"><i></i></div>
+    <div class="question">
+      <h2 id="qText" tabindex="-1"></h2>
+      <p id="pays" style="margin:0"></p>
+    </div>
+    <div class="floor">
+      <div class="desk" id="desk">
+        <p class="big" id="sizeSay"></p>
+        <label class="field"><span>How much of your purse?</span><input type="range" id="size" min="0" max="100" value="0"></label>
+        <div class="sized" role="group" aria-label="Quick sizes"><button type="button" data-f="0">0%</button><button type="button" data-f="10">10%</button><button type="button" data-f="25">25%</button><button type="button" data-f="50">50%</button><button type="button" data-f="100">All in</button></div>
+        <div class="if"><div>If you win<b class="up" id="ifWin"></b></div><div>If you lose<b class="down" id="ifLose"></b></div></div>
+        <div class="row" style="margin-bottom:0"><button type="button" class="main" id="go"></button><span class="small" id="waiting"></span><button type="button" id="skip" hidden>Don’t wait</button></div>
+      </div>
+      <div class="settled" id="settled" hidden>
+        <h2 id="result"></h2>
+        <p id="what" style="margin:10px 0 0"></p>
+        <p class="verdict" id="verdict" role="status"></p>
+        <p id="maths" class="small" style="margin-top:10px"></p>
+        <div class="row"><button type="button" class="main" id="next">Next bet</button><span class="small" id="auto"></span></div>
+        <ol class="ranks" id="live"></ol>
+      </div>
+      <div>
+        <canvas id="chart" role="img" aria-label="Everyone’s purse after each bet"></canvas>
+        <p class="key"><span style="--c:var(--pink)">You</span><span style="--c:var(--mint)">The formula</span><span style="--c:var(--soft)">Everyone else</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="end" hidden>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <ol class="ranks" id="final"></ol>
+    <div class="row"><button type="button" class="main" id="again">Play again</button></div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <h2>Being right isn’t enough</h2>
+  <p>Bet everything on a coin that wins 60% of the time, over and over, and you’ll go broke. Bet almost nothing and you’ll barely grow. Somewhere in between is the size that grows fastest.</p>
+  <div class="tips">
+    <div><h3>The Kelly formula</h3><p>Divide your edge by the payout. A 60% coin that pays 1 for 1 has an edge of 0.2, so bet 20% of what you have.</p></div>
+    <div><h3>Too big is worse than too small</h3><p>Lose half, and you need to double to get back. At twice the formula’s size, long-run growth falls to about zero.</p></div>
+    <div><h3>In real life, go smaller</h3><p>The formula needs the true odds, and nobody has those outside a game. Many who use it bet half as much, or less.</p></div>
+  </div>
+  <p>John Kelly worked it out in 1956 at Bell Labs, while studying noise on telephone lines. Over a few bets, luck can still beat the formula. Over many, it’s hard to keep up with.</p>
+  <div class="row"><a class="btn main" href="../sprint/">Next: quick sums</a><a class="btn" href="../../">All Quant games</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../../../shared/games/games.js"></script>
+<script src="../../../shared/games/p2p.js"></script>
+<script src="../../../shared/games/table.js"></script>
+<script src="sizing.js"></script>
+</body>
+</html>

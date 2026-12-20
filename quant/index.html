@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" class="t-quant" data-topic="quant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant</title>
+<meta name="description" content="Trading games to play alone or live with friends: estimate, quote, size your bets and do the sums.">
+<meta name="theme-color" content="#06110d">
+<link rel="icon" href="../shared/icon-quant.svg">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/essay.css">
+<link rel="stylesheet" href="../shared/games/zone.css">
+<link rel="stylesheet" href="quant.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../">Projects</a>
+  <nav aria-label="Sections"><a href="#games">Games</a><a href="#new">New to trading?</a></nav>
+</header>
+<main>
+
+<section class="top" id="home">
+  <canvas class="market" aria-hidden="true"></canvas>
+  <div>
+    <p class="crumbs"><a href="../">Projects</a> / Quant</p>
+    <h1>Quant</h1>
+    <p class="tagline">Trading games, for one or for a room full of friends.</p>
+    <p>Estimate, buy, sell and find out who was right. All with made-up chips. Click high or low in the chart to shove the price.</p>
+    <div class="row"><a class="btn main" href="games/pit/">Enter the pit</a><a class="btn" href="#games">See all the games</a></div>
+  </div>
+</section>
+
+<section class="band plane" id="games">
+  <h2>Games</h2>
+  <div class="zone">
+    <a class="game wide" href="games/pit/">
+      <svg viewBox="0 0 560 200" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M70 60V180M140 70V165M210 40V140M280 62V150M350 30V128M420 14V112M490 24V96"/></g><g fill="currentColor"><rect x="52" y="92" width="36" height="66" rx="7"/><rect x="122" y="88" width="36" height="42" rx="7" opacity=".5"/><rect x="192" y="62" width="36" height="62" rx="7"/><rect x="262" y="82" width="36" height="44" rx="7" opacity=".5"/><rect x="332" y="50" width="36" height="62" rx="7"/><rect x="402" y="34" width="36" height="54" rx="7"/><rect x="472" y="42" width="36" height="34" rx="7" opacity=".5"/></g></svg>
+      <div><h2>The pit</h2><p>A hard question, a ticking clock and a live market on the answer. 5, 10 or 15 rounds of buying and selling with up to 11 friends.</p><span class="tags"><b>Solo</b><b>Friends online</b></span><small data-best="pit-mix-5" data-text="Best in five mixed rounds: "></small></div>
+    </a>
+    <a class="game" href="games/market/">
+      <svg viewBox="0 0 260 150" aria-hidden="true"><path d="M14 75H246" stroke="currentColor" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round"/><rect x="82" y="55" width="96" height="40" rx="9" fill="currentColor"/><path d="M82 30V120M178 30V120" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>
+      <div><h2>Make me a market</h2><p>Quote two prices. Everyone else picks the side that hurts.</p><span class="tags"><b>Solo</b><b>Friends online</b></span><small data-best="market-mix-5" data-text="Your best: "></small></div>
+    </a>
+    <a class="game" href="games/sizing/">
+      <svg viewBox="0 0 260 150" aria-hidden="true"><g fill="currentColor"><rect x="24" y="112" width="52" height="16" rx="7"/><rect x="104" y="112" width="52" height="16" rx="7"/><rect x="104" y="90" width="52" height="16" rx="7"/><rect x="104" y="68" width="52" height="16" rx="7"/><g opacity=".45"><rect x="184" y="112" width="52" height="16" rx="7"/><rect x="184" y="90" width="52" height="16" rx="7"/><rect x="184" y="68" width="52" height="16" rx="7"/><rect x="184" y="46" width="52" height="16" rx="7"/><rect x="184" y="24" width="52" height="16" rx="7"/></g></g></svg>
+      <div><h2>Size your bet</h2><p>Same bets and same luck for everyone. How much do you risk?</p><span class="tags"><b>Solo</b><b>Friends online</b></span><small data-best="sizing-10" data-text="Your best purse: "></small></div>
+    </a>
+    <a class="game" href="games/sprint/">
+      <svg viewBox="0 0 260 150" aria-hidden="true"><text x="130" y="97">7 × 18</text></svg>
+      <div><h2>Sum sprint</h2><p>Mental arithmetic against the clock, a bot or your friends.</p><span class="tags"><b>Solo</b><b>Friends online</b></span><small data-best="sprint-normal-60" data-text="Your best in a minute: "></small></div>
+    </a>
+  </div>
+  <p class="small" style="margin-top:28px">Made-up chips only, for learning. Scores are kept in this browser.</p>
+</section>
+
+<section class="band" id="new">
+  <h2>New to trading? Try one trade</h2>
+  <p>A jar holds some sweets. A contract on the jar pays 1 chip for every sweet in it, and right now it costs 200. Buy if you think there are more. Sell if you think there are fewer.</p>
+  <div class="toy">
+    <div class="jar">
+      <svg viewBox="0 0 220 260" id="jar" role="img" aria-label="A jar of sweets"></svg>
+      <div>
+        <div class="row" role="group" aria-label="Your trade"><button type="button" class="buy" data-side="1">Buy at 200</button><button type="button" class="sell" data-side="-1">Sell at 200</button></div>
+        <p class="say" id="jarSay" aria-live="polite">Have a look at the jar, then pick a side.</p>
+        <div id="after" hidden>
+          <div class="knobs"><label><span>What if there had been <b id="sweets"></b></span><input type="range" id="count" min="60" max="340"></label></div>
+          <p class="pay" id="pay"></p>
+          <div class="row"><button type="button" id="again">Another jar</button><a class="btn main" href="games/pit/">I’m ready for the pit</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../shared/site.js"></script>
+<script src="../shared/essay.js"></script>
+<script src="../shared/games/games.js"></script>
+<script src="../shared/games/zone.js"></script>
+<script src="quant.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/* Buying is green and selling is coral, everywhere */
+.up { color: var(--mint); } .down { color: var(--bad); }
+button.buy { border-color: var(--mint); color: var(--mint); }
+button.sell { border-color: var(--bad); color: var(--bad); }
+button.buy:hover:not(:disabled) { background: var(--mint); color: var(--on-data); }
+button.sell:hover:not(:disabled) { background: var(--bad); color: var(--on-data); }
+.question { margin: 20px auto 18px; }
+.question h2 { font-size: clamp(27px, 3.6vw, 44px); font-stretch: 88%; line-height: 1.1; max-width: 34ch; margin-bottom: .25em; color: var(--ink); outline: none; }
+.question .small { margin: 0; }
+.hints { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+.hints li { padding: 5px 13px; border-radius: 9px; background: var(--mauve); color: var(--blush); font-weight: 600; }
+.hints li.secret { background: var(--pink); color: var(--on-data); }
+.stance { margin: 14px 0; font: 700 19px/1.3 var(--display); font-stretch: 88%; color: var(--blush); min-height: 2.6em; }
+.settled h2 { font-size: clamp(60px, 8vw, 100px); margin: 0; line-height: .9; }
+.settled .verdict { margin-inline: 0; min-height: 0; }
+.settled .row { margin-block: 16px; }
+.desk, .settled { background: var(--bg); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
+.sized { display: flex; gap: 8px; align-items: center; margin-block: 12px; }
+.sized > span { font-size: 15px; color: var(--soft); }
+.sized button { flex: 1; max-width: 110px; padding-inline: 0; border-radius: 12px; }
+@media (max-width: 800px) {
+  .question { margin-block: 12px; } .question h2 { font-size: 25px; }
+  .desk, .settled { padding: 14px; }
+}

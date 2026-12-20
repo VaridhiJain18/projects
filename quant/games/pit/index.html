@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" class="t-quant" data-topic="quant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pit</title>
+<meta name="description" content="A live trading game. Estimate the answer, then buy and sell it against friends or the computer.">
+<meta name="theme-color" content="#06110d">
+<link rel="icon" href="../../../shared/icon-quant.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../../../shared/games/games.css">
+<link rel="stylesheet" href="../trade.css">
+<link rel="stylesheet" href="pit.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Quant</a>
+  <nav aria-label="Sections"><a href="#play">Play</a><a href="#how">How to trade</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Quant</a> / The pit</p>
+    <h1>The pit</h1>
+    <p class="tagline">Nobody knows the answer. Everybody can trade it.</p>
+  </div>
+</section>
+
+<section class="band plane play" id="play">
+  <div id="setup">
+    <div class="row" role="group" aria-label="Players" id="who"></div>
+    <div class="toy">
+      <div id="lobby" hidden></div>
+      <div id="settings">
+        <div class="four">
+          <label class="field"><span>Trade on</span><select id="kind"></select></label>
+          <label class="field"><span>Rounds</span><select id="rounds"><option>5</option><option>10</option><option>15</option></select></label>
+          <label class="field"><span>Time per round</span><select id="secs"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select></label>
+          <label class="field"><span>Computer traders</span><select id="bots"><option value="0" data-friends>None</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
+        </div>
+        <div class="row" style="margin:22px 0 0"><button type="button" class="main" id="start">Start</button><span class="small" id="bestSay"></span></div>
+      </div>
+    </div>
+    <div class="tips">
+      <div><h3>1. Guess the number</h3><p>Every round asks for a number that’s hard to know exactly.</p></div>
+      <div><h3>2. Buy or sell it</h3><p>If the price looks too low, buy. Too high, sell. You can sell without owning any.</p></div>
+      <div><h3>3. Get paid the truth</h3><p>At the end, each contract is worth the real answer. The gap to your price is your gain or loss.</p></div>
+    </div>
+  </div>
+
+  <div id="round" hidden>
+    <div class="hud">
+      <div><span>Round</span><b id="at"></b></div>
+      <div><span>Seconds</span><b id="left"></b></div>
+      <div><span>Holding</span><b id="pos">0</b></div>
+      <div><span>Chips</span><b id="score">0</b></div>
+      <button type="button" id="quit">Stop</button>
+    </div>
+    <div class="clock" id="clock" aria-hidden="true"><i></i></div>
+    <div class="question">
+      <h2 id="qText" tabindex="-1"></h2>
+      <p class="small" id="range"></p>
+      <ul class="hints" id="hints" aria-live="polite"></ul>
+    </div>
+    <div class="floor">
+      <div class="desk" id="desk">
+        <div class="now">
+          <button type="button" class="sell" id="sellNow"><b>Sell now</b><span></span></button>
+          <button type="button" class="buy" id="buyNow"><b>Buy now</b><span></span></button>
+        </div>
+        <p class="stance" id="stance" aria-live="polite"></p>
+        <div class="ticket">
+          <div role="group" aria-label="How many"><span>How many</span><button type="button" data-qty="1" aria-pressed="true">1</button><button type="button" data-qty="2" aria-pressed="false">2</button><button type="button" data-qty="3" aria-pressed="false">3</button><button type="button" data-qty="5" aria-pressed="false">5</button></div>
+          <div><span>Your price</span><button type="button" class="step" data-by="-1" aria-label="Lower">−</button><input type="number" id="price" inputmode="numeric" aria-label="Your price"><button type="button" class="step" data-by="1" aria-label="Higher">+</button></div>
+          <div class="offer"><button type="button" class="sell" id="ask"></button><button type="button" class="buy" id="bid"></button></div>
+        </div>
+        <div class="mine"><p id="myBid" hidden><span></span><button type="button">Cancel</button></p><p id="myAsk" hidden><span></span><button type="button">Cancel</button></p></div>
+      </div>
+      <div class="settled" id="settled" hidden>
+        <p class="small" style="margin:0">The answer is</p>
+        <h2 id="answer"></h2>
+        <p class="verdict" id="verdict" role="status"></p>
+        <p id="why"></p>
+        <div class="row"><button type="button" class="main" id="next">Next round</button><span class="small" id="auto"></span></div>
+        <ol class="ranks" id="live"></ol>
+      </div>
+      <div class="boards">
+        <div class="ladder">
+          <h3>On sale. Click to buy.</h3><div id="asks"></div>
+          <h3>Wanted. Click to sell.</h3><div id="bids"></div>
+        </div>
+        <div class="paper"><canvas id="chart" role="img" aria-label="Prices traded this round"></canvas><ul class="tape" id="tape"></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="end" hidden>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <ol class="ranks" id="final"></ol>
+    <div class="row"><button type="button" class="main" id="again">Play again</button></div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <h2>How to trade</h2>
+  <div class="tips">
+    <div><h3>Bid and ask</h3><p>A bid is an offer to buy. An ask is an offer to sell. The gap between the best of each is the spread.</p></div>
+    <div><h3>Now or at your price</h3><p>“Buy now” takes the best ask and pays the spread. Your own offer may get a better price, or no trade at all.</p></div>
+    <div><h3>Selling what you don’t have</h3><p>Sell 2 at 220 and the answer is 206: you gain 14 on each. If it is 240, you lose 20 on each.</p></div>
+    <div><h3>Watch who is buying</h3><p>If someone keeps buying, maybe they know something. Maybe they’re just sure of themselves. That’s the game.</p></div>
+  </div>
+  <p>This is how real exchanges work: a list of waiting offers, matched by best price first, then by who came first. Contracts that pay out a number nobody knows yet are real too. They’re called futures.</p>
+  <div class="row"><a class="btn main" href="../market/">Next: run the market yourself</a><a class="btn" href="../../">All Quant games</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../../../shared/games/games.js"></script>
+<script src="../../../shared/games/p2p.js"></script>
+<script src="../../../shared/games/table.js"></script>
+<script src="../questions.js"></script>
+<script src="book.js"></script>
+<script src="pit.js"></script>
+</body>
+</html>

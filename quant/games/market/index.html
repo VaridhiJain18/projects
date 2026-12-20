@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="t-quant" data-topic="quant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make me a market</title>
+<meta name="description" content="A trading game about quoting two prices. The narrowest spread runs the market, and everyone else picks a side.">
+<meta name="theme-color" content="#06110d">
+<link rel="icon" href="../../../shared/icon-quant.svg">
+<link rel="stylesheet" href="../../../shared/base.css">
+<link rel="stylesheet" href="../../../shared/essay.css">
+<link rel="stylesheet" href="../../../shared/games/games.css">
+<link rel="stylesheet" href="../trade.css">
+<link rel="stylesheet" href="market.css">
+</head>
+<body>
+<header class="nav">
+  <a class="nav-name" href="../../">Quant</a>
+  <nav aria-label="Sections"><a href="#play">Play</a><a href="#how">The idea</a></nav>
+</header>
+<main>
+
+<section class="intro">
+  <div>
+    <p class="crumbs"><a href="../../">Quant</a> / Make me a market</p>
+    <h1>Make me a market</h1>
+    <p class="tagline">Name two prices. Your friends pick the one that hurts.</p>
+  </div>
+</section>
+
+<section class="band plane play" id="play">
+  <div id="setup">
+    <div class="row" role="group" aria-label="Players" id="who"></div>
+    <div class="toy">
+      <div id="lobby" hidden></div>
+      <div id="settings">
+        <div class="four">
+          <label class="field"><span>Trade on</span><select id="kind"></select></label>
+          <label class="field"><span>Rounds</span><select id="rounds"><option>5</option><option>10</option><option>15</option></select></label>
+          <label class="field"><span>Time per step</span><select id="secs"><option value="0">No timer</option><option value="40">40 seconds</option><option value="25" selected>25 seconds</option><option value="12">12 seconds</option></select></label>
+          <label class="field"><span>Computer traders</span><select id="bots"><option value="0" data-friends>None</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
+        </div>
+        <div class="row" style="margin:22px 0 0"><button type="button" class="main" id="start">Start</button><span class="small" id="bestSay"></span></div>
+      </div>
+    </div>
+    <div class="tips">
+      <div><h3>1. Bid for the job</h3><p>Everyone picks a spread, the gap between two prices. The narrowest runs the market this round.</p></div>
+      <div><h3>2. Place your prices</h3><p>The market maker puts the gap on the line. They’ll buy at the low end and sell at the high end.</p></div>
+      <div><h3>3. Pick a side</h3><p>Everyone else must buy or sell. Then comes the answer, and whatever they gain, the maker loses.</p></div>
+    </div>
+  </div>
+
+  <div id="round" hidden>
+    <div class="hud">
+      <div><span>Round</span><b id="at"></b></div>
+      <div><span>Market maker</span><b id="maker">–</b></div>
+      <div><span>Chips</span><b id="score">0</b></div>
+      <button type="button" id="quit">Stop</button>
+    </div>
+    <div class="clock" id="clock" aria-hidden="true"><i></i></div>
+    <div class="question">
+      <h2 id="qText" tabindex="-1"></h2>
+      <p class="small" id="range"></p>
+      <ul class="hints" id="hints"></ul>
+    </div>
+    <div class="line" aria-hidden="true"><div class="spread" id="band" hidden><p><b id="bandBid"></b><b id="bandAsk"></b></p></div><div id="pins"></div><span id="lowEnd"></span><span id="highEnd"></span></div>
+    <p class="verdict" id="step" role="status"></p>
+    <div class="floor">
+      <div class="desk" id="desk">
+        <div id="widthBox">
+          <p class="big" id="widthSay"></p>
+          <label class="field"><span>Narrow wins the job. Wide is safer once you have it.</span><input type="range" id="width"></label>
+          <button type="button" class="main" id="widthGo">That’s my spread</button>
+        </div>
+        <div id="quoteBox" hidden>
+          <p class="stance" id="quoteSay" style="margin-top:0"></p>
+          <label class="field"><span>Slide your prices along the line</span><input type="range" id="place"></label>
+          <button type="button" class="main" id="quoteGo">Show my prices</button>
+        </div>
+        <div id="tradeBox" hidden>
+          <div class="sized" role="group" aria-label="How many"><span>How many</span><button type="button" data-qty="1" aria-pressed="true">1</button><button type="button" data-qty="2" aria-pressed="false">2</button><button type="button" data-qty="3" aria-pressed="false">3</button></div>
+          <div class="now"><button type="button" class="sell" id="sell"><b>Sell</b><span id="sellAt"></span></button><button type="button" class="buy" id="buy"><b>Buy</b><span id="buyAt"></span></button></div>
+        </div>
+        <div id="waitBox" hidden><p class="small" style="margin:0">Spreads this round</p><ul class="chips" id="said"></ul></div>
+        <div class="row" style="margin-bottom:0"><span class="small" id="waiting"></span><button type="button" id="skip" hidden>Don’t wait</button></div>
+      </div>
+      <div class="settled" id="settled" hidden>
+        <div>
+          <p class="small" style="margin:0">The answer is</p>
+          <h2 id="answer"></h2>
+          <p class="verdict" id="verdict" role="status"></p>
+          <p id="why"></p>
+          <div class="row"><button type="button" class="main" id="next">Next round</button><span class="small" id="auto"></span></div>
+        </div>
+        <div><ul class="chips" id="trades" style="margin-top:0"></ul><ol class="ranks" id="live"></ol></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="end" hidden>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <ol class="ranks" id="final"></ol>
+    <div class="row"><button type="button" class="main" id="again">Play again</button></div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <h2>Why anyone would quote two prices</h2>
+  <div class="tips">
+    <div><h3>The good case</h3><p>You quote 190 to 210. One person sells to you at 190 and another buys at 210. You made 20 without knowing the answer.</p></div>
+    <div><h3>The bad case</h3><p>Everyone buys. They may all know something you don’t, and you have sold to every one of them at 210.</p></div>
+    <div><h3>So the spread is a price</h3><p>A narrow one wins business. A wide one pays you for the risk that the other side knows more.</p></div>
+  </div>
+  <p>Firms that do this all day are called market makers. “Make me a market on that” is also a classic question in trading interviews: they want to see whether your spread matches how unsure you are.</p>
+  <div class="row"><a class="btn main" href="../sizing/">Next: how much to bet</a><a class="btn" href="../../">All Quant games</a></div>
+</section>
+
+</main>
+<footer>Made by <a href="https://varidhijain18.github.io/">Varidhi Jain</a></footer>
+<script src="../../../shared/site.js"></script>
+<script src="../../../shared/essay.js"></script>
+<script src="../../../shared/games/games.js"></script>
+<script src="../../../shared/games/p2p.js"></script>
+<script src="../../../shared/games/table.js"></script>
+<script src="../questions.js"></script>
+<script src="market.js"></script>
+</body>
+</html>

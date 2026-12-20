@@ -1,0 +1,11 @@
+.sum { text-align: center; background: var(--bg); border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 48px) 16px; margin-block: 14px 20px; }
+#sum { font: 800 clamp(44px, 8.5vw, 110px)/1.05 var(--display); font-stretch: 86%; color: var(--ink); margin: 0 auto 22px; min-height: 1.05em; max-width: none; font-variant-numeric: tabular-nums; }
+.sum form { display: flex; justify-content: center; gap: 10px; }
+.sum input { width: min(280px, 60vw); min-height: 64px; text-align: center; font: 800 36px/1 var(--display); border: 2px solid var(--pink); border-radius: 16px; background: var(--plane); }
+.sum form button { min-height: 64px; border-radius: 16px; }
+@keyframes hit { from { background: color-mix(in srgb, var(--mint) 45%, var(--bg)); } }
+.hit { animation: hit .35s ease-out; }
+.slow { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; max-width: 520px; }
+.slow li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--soft); }
+.slow b { color: var(--ink); }
+@media (max-width: 800px) { .sum input { min-height: 56px; font-size: 28px; } .sum form button { min-height: 56px; } }

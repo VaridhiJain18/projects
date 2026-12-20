@@ -1,0 +1,41 @@
+/* The trading desk, the list of prices and the chart */
+.floor { display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.now { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.now button { min-height: 76px; border-radius: 16px; background: none; display: grid; place-content: center; gap: 2px; padding: 8px; }
+.now b { font: 800 25px/1.05 var(--display); font-stretch: 86%; } .now span { font-size: 16px; }
+.now .buy:not(:disabled) { background: var(--mint); color: var(--on-data); }
+.now .sell:not(:disabled) { background: var(--bad); color: var(--on-data); }
+.now button:hover:not(:disabled) { filter: brightness(1.12); }
+.ticket { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px; }
+.ticket > div { display: flex; gap: 8px; align-items: center; }
+.ticket > div > span { font-size: 15px; color: var(--soft); width: 74px; flex: none; }
+.ticket input { flex: 1; width: 100%; min-height: 44px; text-align: center; font: 800 22px/1 var(--display); border: 1.5px solid var(--line); border-radius: 12px; background: var(--plane); appearance: textfield; }
+.ticket input::-webkit-inner-spin-button { display: none; }
+.ticket .step, .ticket [data-qty] { padding-inline: 0; width: 48px; flex: none; }
+.ticket [data-qty] { flex: 1; border-radius: 12px; }
+.ticket .offer button { flex: 1; padding-inline: 8px; font-size: 16px; }
+.mine { display: grid; gap: 6px; }
+.mine p { margin: 12px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; }
+.mine button { padding-block: 4px; min-height: 36px; }
+
+.boards { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; }
+.ladder h3 { font: 600 14px/1.2 var(--body); color: var(--soft); margin: 10px 0 6px; }
+.ladder h3:first-child { margin-top: 0; }
+.ladder div { display: grid; gap: 3px; }
+.ladder button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 12px; border: 0; border-radius: 9px; background: var(--bg); color: var(--ink); overflow: hidden; isolation: isolate; transform: none; }
+.ladder button::before { content: ""; position: absolute; inset: 0 0 0 auto; width: var(--w, 0); background: var(--c); opacity: .3; z-index: -1; transition: width .15s; }
+.ladder button:hover:not(:disabled) { background: var(--c); color: var(--on-data); }
+.ladder b { font: 800 19px/1 var(--display); color: var(--c); font-variant-numeric: tabular-nums; } .ladder button:hover:not(:disabled) b { color: inherit; }
+.ladder i { font-size: 13px; font-style: normal; } .ladder span { margin-left: auto; font-size: 15px; }
+#asks { --c: var(--bad); } #bids { --c: var(--mint); }
+.paper canvas { width: 100%; height: 330px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; }
+.tape { list-style: none; padding: 0; margin: 12px 0 0; font-size: 15px; color: var(--soft); min-height: 150px; }
+.tape li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tape b { color: var(--ink); display: inline-block; min-width: 9ch; }
+
+@media (max-width: 1120px) { .floor { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 800px) {
+  .boards { grid-template-columns: 132px minmax(0, 1fr); gap: 12px; }
+  .ladder button { padding-inline: 8px; } .ladder i { display: none; }
+  .paper canvas { height: 350px; } .tape { font-size: 13px; }
+  .now button { min-height: 64px; }
+}
