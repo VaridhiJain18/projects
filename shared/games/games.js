@@ -1,12 +1,14 @@
 /* Helpers shared by the games. */
+/* Which topic this page belongs to: <html data-topic="quant">. Keeps scores and rooms apart. */
+const TOPIC = document.documentElement.dataset.topic || "networks";
 const say = (el, text, warn) => { el.textContent = text; el.classList.toggle("warn", !!warn); };
 const shuffle = (list, rnd = Math.random) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
 /* Personal bests and small settings, kept in this browser only */
 const store = {
-  get(key, or) { try { return JSON.parse(localStorage.getItem("networks-" + key)) ?? or; } catch { return or; } },
-  set(key, value) { try { localStorage.setItem("networks-" + key, JSON.stringify(value)); } catch { /* storage blocked: lasts for this visit only */ } },
+  get(key, or) { try { return JSON.parse(localStorage.getItem(TOPIC + "-" + key)) ?? or; } catch { return or; } },
+  set(key, value) { try { localStorage.setItem(TOPIC + "-" + key, JSON.stringify(value)); } catch { /* storage blocked: lasts for this visit only */ } },
 };
 /* Returns the best so far, and whether this score beat it */
 function best(key, score) {

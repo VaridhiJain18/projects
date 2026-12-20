@@ -117,6 +117,44 @@
     whileVisible(hero, draw);
   }
 
+  /* Live market: a price that wanders, drawn as candles. A click is a big order that moves it. */
+  for (const cv of $$(".market")) {
+    const hero = cv.parentElement, c = cv.getContext("2d"), W = 34;
+    let w = 0, h = 0, C, bars = [], price = 0, shift = 0, last = 0, push = 0, aim = 0;
+    const move = () => { price += (Math.random() - .5) * 13 - price * .012 + push * .22; push *= .78; const b = bars[bars.length - 1]; b.c = price; b.h = Math.max(b.h, price); b.l = Math.min(b.l, price); };
+    const add = () => { bars.push({ o: price, c: price, h: price, l: price }); if (bars.length > w / W + 3) bars.shift(); };
+    const build = () => {
+      C = palette(hero); C.D = colour(hero, "--bad");
+      const d = Math.min(devicePixelRatio || 1, 2);
+      w = hero.clientWidth; h = hero.clientHeight; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
+      bars = []; price = 0; for (let i = 0; i < w / W + 3; i++) { add(); for (let k = 0; k < 9; k++) move(); }
+    };
+    const draw = (t) => {
+      const dt = Math.min(t - last, 50); last = t;
+      shift += dt / 1500;
+      if (Math.random() < dt / 110) move();
+      if (shift >= 1) { shift -= 1; add(); }
+      aim += (price * .5 - aim) * dt / 900;
+      c.clearRect(0, 0, w, h);
+      const y = (p) => h * .5 - (p - aim) * Math.min(2.6, h / 260), x = (i) => w - (bars.length - i - 1 + shift) * W + W * .4;
+      c.strokeStyle = C.L; c.lineWidth = 1;
+      for (let g = -6; g < 7; g++) { const gy = y(Math.round(aim / 40) * 40 + g * 40); c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke(); }
+      bars.forEach((b, i) => {
+        const up = b.c >= b.o, top = y(Math.max(b.o, b.c)), tall = Math.max(4, Math.abs(y(b.o) - y(b.c)));
+        c.fillStyle = c.strokeStyle = up ? C.M : C.D; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(x(i), y(b.h)); c.lineTo(x(i), y(b.l)); c.stroke();
+        c.beginPath(); c.roundRect(x(i) - W * .3, top, W * .6, tall, 3); c.fill();
+      });
+      c.setLineDash([7, 7]); c.strokeStyle = C.P; c.lineWidth = 2; c.beginPath(); c.moveTo(0, y(price)); c.lineTo(w, y(price)); c.stroke(); c.setLineDash([]);
+    };
+    build();
+    let seenW = w;
+    new ResizeObserver(() => { if (hero.clientWidth === seenW && Math.abs(hero.clientHeight - h) < 120) return; seenW = hero.clientWidth; build(); if (calm) draw(0); }).observe(hero);
+    if (calm) { draw(0); continue; }
+    hero.addEventListener("click", (e) => { if (!e.target.closest("a, button, input, .toy")) push = e.clientY - cv.getBoundingClientRect().top < h / 2 ? 60 : -60; });
+    whileVisible(hero, draw);
+  }
+
   /* Letter portal. In HTML: <section class="portal" data-word="NETWORKS" data-at="2">,
      where data-at is the letter to dive through (pick one with a solid upright, like T or I). */
   for (const sec of $$(".portal")) {
@@ -199,6 +237,17 @@
           c.fillStyle = x < n ? (r() < .16 ? C.M : r() < .3 ? C.B : C.P) : C.L;
           c.beginPath(); c.roundRect(x * w / 12 + 7, y * rh + 11, w / 12 - 14, rh - 22, 12); c.fill();
         }
+      }
+    },
+    /* A price going up, with a few scares on the way */
+    candles(c, w, h, r, C) {
+      const n = 17; let p = h * .84;
+      for (let i = 0; i < n; i++) {
+        const up = r() < .64, size = h * (.05 + r() * .12), o = p, e = up ? p - size : p + size * .7, x = (i + .5) * w / n;
+        c.strokeStyle = c.fillStyle = up ? (i % 4 === 1 ? C.M : C.P) : C.V; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(x, Math.min(o, e) - 26); c.lineTo(x, Math.max(o, e) + 26); c.stroke();
+        c.beginPath(); c.roundRect(x - w / n * .33, Math.min(o, e), w / n * .66, Math.abs(o - e), 9); c.fill();
+        p = Math.min(h * .9, Math.max(h * .14, e));
       }
     },
     /* Ideas linked to ideas */

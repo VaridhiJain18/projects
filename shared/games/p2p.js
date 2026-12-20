@@ -82,7 +82,7 @@ const P2P = (() => {
   }
 
   function lobby(box, { game, max = 8, on }) {
-    const address = (code) => `networks-${game}-${code}`;
+    const address = (code) => `${TOPIC}-${game}-${code}`;
     let room = null, meeting = null, trying = null;
     box.classList.add("lobby");
     box.innerHTML = `
@@ -226,7 +226,7 @@ const P2P = (() => {
       status("Looking for the room…");
       const l = trying = guestLink();
       try {
-        meeting = await broker("networks-guest-" + random(14), (m) => {
+        meeting = await broker(TOPIC + "-guest-" + random(14), (m) => {
           if (trying !== l) return;
           if (m.type === "EXPIRE") finish(NOBODY);
           if (m.type === "ANSWER" && !l.found) { l.found = true; status("Found it. Connecting…"); try { l.accept(opened(m.payload, "answer")).catch(() => finish(FAILED)); } catch { finish(FAILED); } }
