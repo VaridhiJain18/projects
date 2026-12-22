@@ -1,6 +1,7 @@
 /* The pit: a live market on the answer to a question. The host's browser keeps the order book and runs the
    computer traders. Messages from the host:
-     q      a new round        hint   one more clue          card   your secret card (only to you)
+     q      a new round, with your own card if it is a card round (only to you)
+     hint   one more clue: on card rounds, the next middle card as it turns over
      trade  a trade, for all   book   prices, and your own position and orders
      r      the answer and the scores                         end    the final table
    Messages to the host: order { side, price, qty, rest } and cancel { side }. */
@@ -24,11 +25,12 @@ const host = {
     if (++g.i >= g.n) return this.end();
     const all = this.traders(), q = g.q = makeQuestion(g.kind, Math.random, all.length, this.used), crowd = bell();
     g.book = new Book(LIMIT); g.open = true; g.began = performance.now(); g.clues = 0; g.last = null;
-    g.cards = {};
+    g.cards = {}; g.seats = all;
     if (q.own) all.forEach((p, k) => { g.cards[p.id] = q.own[k]; });
     for (const b of g.bots) Object.assign(b, { crowd, err: bell(), card: g.cards[b.id] });
     for (const p of Table.people()) this.greet(p.id);
-    q.hints.forEach((_, k) => this.later(() => { g.clues++; Table.tell({ t: "hint", text: q.hints[k] }); }, (g.secs * 1000 * (k + 1)) / (q.hints.length + 1)));
+    /* On card rounds, only the card that turns over is sent, never one that is still face down */
+    q.hints.forEach((_, k) => this.later(() => { g.clues++; Table.tell({ t: "hint", text: q.hints[k], ...(q.faces ? { face: q.faces[q.own.length + k] } : {}) }); }, (g.secs * 1000 * (k + 1)) / (q.hints.length + 1)));
     for (const b of g.bots) {
       const think = () => { this.bot(b); this.later(think, 800 + Math.random() * 2000); };
       this.later(think, 900 + Math.random() * 2600);
@@ -39,7 +41,7 @@ const host = {
   /* Tell one player about the round, perhaps after it has begun */
   greet(id) {
     const g = this.game, q = g.q;
-    Table.tell({ t: "q", i: g.i, n: g.n, secs: g.secs, left: g.secs - (performance.now() - g.began) / 1000, limit: LIMIT, card: g.cards[id] || 0, hints: q.hints.slice(0, g.clues), ...publicPart(q) }, id);
+    Table.tell({ t: "q", i: g.i, n: g.n, secs: g.secs, left: g.secs - (performance.now() - g.began) / 1000, limit: LIMIT, card: g.cards[id] || 0, hints: q.hints.slice(0, g.clues), ...publicPart(q), ...cardsFor(q, g.seats, g.seats.findIndex((p) => p.id === id), g.clues) }, id);
   },
   joined(id) { if (this.game?.open) { this.greet(id); this.push(); } },
   left(id) { if (this.game && this.traders().length < 2) return this.end(); if (this.game?.open) { this.game.book.cancel(id); this.push(); } },
@@ -93,7 +95,7 @@ const host = {
     for (const { id } of this.traders()) { gain[id] = Math.round(g.book.worth(id, q.value) / q.step); g.totals[id] = (g.totals[id] || 0) + gain[id]; }
     /* With friends, the next round starts by itself */
     const wait = Table.room ? 15 : 0, rows = this.board(gain);
-    for (const { id } of Table.people()) Table.tell({ t: "r", value: q.value, why: q.why, last: g.i === g.n - 1, wait, board: rows, ...g.book.account(id), gain: gain[id] }, id);
+    for (const { id } of Table.people()) Table.tell({ t: "r", value: q.value, why: q.why, faces: q.faces || null, last: g.i === g.n - 1, wait, board: rows, ...g.book.account(id), gain: gain[id] }, id);
     if (wait) this.later(() => this.next(), wait * 1000);
   },
   board(gain = {}) {
@@ -113,7 +115,7 @@ const view = {
     if (m.t === "q") this.open(m);
     else if (m.t === "end" && Array.isArray(m.board)) this.finish(m);
     else if (!this.q) return;
-    else if (m.t === "hint") this.clue(m.text);
+    else if (m.t === "hint") { if (this.q.kind === "cards") CardRow.next(+m.face); else this.clue(m.text); }
     else if (m.t === "trade") this.trade(m);
     else if (m.t === "book" && Array.isArray(m.bids) && Array.isArray(m.asks)) this.prices(m);
     else if (m.t === "r" && Array.isArray(m.board)) this.settle(m);
@@ -125,10 +127,11 @@ const view = {
     $("#at").textContent = `${+m.i + 1} of ${+m.n}`;
     if (m.i === 0) $("#score").textContent = 0;
     $("#qText").textContent = m.text;
-    $("#range").textContent = `Prices run from ${this.f(this.q.low)} to ${this.f(this.q.high)}. Each ${num(this.q.step)} you are better off earns a chip.`;
-    $("#hints").replaceChildren();
-    if (m.card) this.clue(`Your secret card is ${card(+m.card)}.`, true);
-    for (const h of m.hints || []) this.clue(h);
+    const cards = m.kind === "cards";
+    $("#range").textContent = `Prices run from ${this.f(this.q.low)} to ${this.f(this.q.high)}. ${cards ? "Aces are 1, jacks 11, queens 12 and kings 13. A card you can’t see is worth 7 on average." : `Each ${num(this.q.step)} you are better off earns a chip.`}`;
+    $("#hints").replaceChildren(); $("#hints").hidden = cards; $("#cards").hidden = !cards;
+    if (cards) CardRow.deal($("#cards"), m);
+    else for (const h of m.hints || []) this.clue(h);
     $("#tape").replaceChildren();
     Object.assign($("#price"), { min: this.q.low, max: this.q.high, step: this.q.step });
     this.setPrice((this.q.low + this.q.high) / 2);
@@ -165,8 +168,11 @@ const view = {
   /* The position in plain words */
   stance() {
     const { pos, cash, q } = this, even = pos ? -cash / pos : 0, locked = Math.round(cash / q.step), box = $("#stance");
+    /* With nothing held, say what the prices on offer mean */
+    const a = this.asks[0], b = this.bids[0], hint = a && b ? ` Think it’s above ${this.f(+a[0])}? Buy now. Below ${this.f(+b[0])}? Sell now.`
+      : a ? ` Think it’s above ${this.f(+a[0])}? Buy now.` : b ? ` Think it’s below ${this.f(+b[0])}? Sell now.` : " Nobody has named a price yet. Name yours below.";
     box.textContent = !pos
-      ? (locked ? `You hold nothing, with ${signed(locked)} chips locked in.` : "You hold nothing yet.")
+      ? (locked ? `You hold nothing, with ${signed(locked)} chips locked in.` : "You hold nothing yet.") + hint
       : pos > 0 ? `You’ve bought ${pos}. You gain if the answer is above ${this.f(even, 1)}.` : `You’ve sold ${-pos}. You gain if the answer is below ${this.f(even, 1)}.`;
     if (Math.abs(pos) >= q.limit) box.textContent += " That’s the limit.";
   },
@@ -185,6 +191,7 @@ const view = {
     const mine = m.board.find((r) => r?.id === Table.me()), gain = +m.gain || 0;
     $("#desk").hidden = true; $("#settled").hidden = false; for (const b of $$(".ladder button")) b.disabled = true;
     $("#answer").textContent = this.f(this.answer);
+    if (this.q.kind === "cards") CardRow.all(m.faces);
     say($("#verdict"), !this.pos && !this.cash ? "You didn’t trade this round." : `${this.pos > 0 ? `You had bought ${this.pos}, breaking even at ${this.f(-this.cash / this.pos, 1)}.` : this.pos < 0 ? `You had sold ${-this.pos}, breaking even at ${this.f(-this.cash / this.pos, 1)}.` : "You ended holding nothing."} ${signed(gain)} ${Math.abs(gain) === 1 ? "chip" : "chips"}.`, gain < 0);
     $("#why").textContent = m.why || "";
     $("#score").textContent = num(+mine?.total || 0);

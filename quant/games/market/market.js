@@ -51,7 +51,7 @@ const host = {
     g.playing = all.map((p) => p.id); g.cards = {};
     if (q.own) all.forEach((p, k) => { g.cards[p.id] = q.own[k]; });
     for (const b of g.bots) { Object.assign(b, { crowd, err: bell(), card: g.cards[b.id] }); b.guess = botGuess(q, b, .35, 1); }
-    for (const p of Table.people()) Table.tell({ t: "q", i: g.i, n: g.n, secs: g.secs, most: g.most, card: g.cards[p.id] || 0, hint: q.kind === "cards" ? q.hints[0] : "", ...publicPart(q) }, p.id);
+    for (const p of Table.people()) Table.tell({ t: "q", i: g.i, n: g.n, secs: g.secs, most: g.most, ...publicPart(q), ...cardsFor(q, all, all.findIndex((x) => x.id === p.id), 1) }, p.id);
     this.ask("width", g.playing, this.pickMaker);
     for (const b of g.bots) this.later(() => this.answer(b.id, Math.max(1, Math.round(g.most * (.15 + Math.random() * .45)))), 900 + Math.random() * 2500);
   },
@@ -88,7 +88,7 @@ const host = {
     }
     for (const id in gain) g.totals[id] = (g.totals[id] || 0) + gain[id];
     const wait = Table.room ? 15 : 0;
-    Table.tell({ t: "r", value, why, trades, last: g.i === g.n - 1, wait, board: this.board(gain) });
+    Table.tell({ t: "r", value, why, faces: g.q.faces || null, trades, last: g.i === g.n - 1, wait, board: this.board(gain) });
     if (wait) this.later(() => this.next(), wait * 1000);
   },
   board(gain = {}) {
@@ -123,13 +123,15 @@ const view = {
     Table.show("round"); this.panel("widthBox");
     $("#at").textContent = `${+m.i + 1} of ${+m.n}`; $("#maker").textContent = "–";
     $("#qText").textContent = m.text;
-    $("#range").textContent = `Somewhere from ${this.f(this.q.low)} to ${this.f(this.q.high)}. Each ${num(this.q.step)} is worth a chip.`;
-    $("#hints").replaceChildren(...[m.card ? `Your secret card is ${card(+m.card)}.` : "", m.hint].filter(Boolean).map((t, i) => { const li = document.createElement("li"); li.textContent = t; li.classList.toggle("secret", !!m.card && !i); return li; }));
+    const cards = m.kind === "cards";
+    $("#range").textContent = `Somewhere from ${this.f(this.q.low)} to ${this.f(this.q.high)}. ${cards ? "Aces are 1, jacks 11, queens 12 and kings 13. A card you can’t see is worth 7 on average." : `Each ${num(this.q.step)} is worth a chip.`}`;
+    $("#cards").hidden = !cards;
+    if (cards) CardRow.deal($("#cards"), m);
     $("#lowEnd").textContent = this.f(this.q.low); $("#highEnd").textContent = this.f(this.q.high);
     $("#pins").replaceChildren(); $("#band").hidden = true;
     Object.assign($("#width"), { min: 1, max: this.q.most, value: Math.round(this.q.most * .6) });
     this.showWidth();
-    this.step("How narrow a spread would you quote?");
+    this.step("Step 1 of 3. Choose a spread: the gap between the price you’d buy at and the price you’d sell at. The smallest spread makes the market.");
     $("#waiting").textContent = ""; $("#skip").hidden = true;
     $("#qText").focus({ preventScroll: true });
     if (m.i === 0) Table.focusOn($("#play"));
@@ -147,8 +149,8 @@ const view = {
     $("#said").replaceChildren(...li);
     if (this.mine) {
       Object.assign($("#place"), { min: this.q.low, max: this.q.high - this.w, step: this.q.step, value: (this.q.low + this.q.high - this.w) / 2 });
-      this.panel("quoteBox"); this.step("Yours was the narrowest. Where do you put it?"); this.showQuote();
-    } else { this.panel("waitBox"); this.step(`${name} was the narrowest, at ${num(this.w)}, and is choosing the prices.`); }
+      this.panel("quoteBox"); this.step("Step 2 of 3. Yours was the smallest, so you make the market. Slide your spread to where you think the answer is."); this.showQuote();
+    } else { this.panel("waitBox"); this.step(`Step 2 of 3. ${name} quoted the smallest spread, ${num(this.w)}, and is placing it on the line.`); }
     this.clock();
   },
   drawBand(bid, ask) { const b = $("#band"); b.hidden = false; b.style.left = this.x(bid); b.style.width = `calc(${this.x(ask)} - ${this.x(bid)})`; $("#bandBid").textContent = this.f(bid); $("#bandAsk").textContent = this.f(ask);
@@ -159,8 +161,8 @@ const view = {
   prices(m) {
     this.fresh(); this.bid = +m.bid; this.ask = +m.ask;
     this.drawBand(this.bid, this.ask);
-    if (this.mine) { this.panel("waitBox"); $("#said").replaceChildren(); this.step("Your prices are up. Now they choose."); }
-    else { this.panel("tradeBox"); $("#sellAt").textContent = `at ${this.f(this.bid)}`; $("#buyAt").textContent = `at ${this.f(this.ask)}`; this.step(`You must trade. Is the answer above or below ${this.f((this.bid + this.ask) / 2, 1)}?`); }
+    if (this.mine) { this.panel("waitBox"); $("#said").replaceChildren(); this.step("Step 3 of 3. Your prices are up. Everyone else must now buy from you or sell to you."); }
+    else { this.panel("tradeBox"); $("#sellAt").textContent = `at ${this.f(this.bid)}`; $("#buyAt").textContent = `at ${this.f(this.ask)}`; this.step(`Step 3 of 3. You must trade. Think the answer is above ${this.f(this.ask)}? Buy. Below ${this.f(this.bid)}? Sell.`); }
     this.clock();
   },
   settle(m) {
@@ -169,6 +171,7 @@ const view = {
     $("#desk").hidden = true; $("#settled").hidden = false;
     this.step("");
     $("#answer").textContent = this.f(value); $("#why").textContent = m.why || "";
+    if (this.q.kind === "cards") CardRow.all(m.faces);
     const chips = `${signed(gain)} ${Math.abs(gain) === 1 ? "chip" : "chips"}.`;
     say($("#verdict"), this.mine ? `You made the market. ${chips}` : t ? `${t.late ? "Too slow, so you were given a trade at random. " : ""}You ${t.side > 0 ? `bought ${+t.qty} at ${this.f(this.ask)}` : `sold ${+t.qty} at ${this.f(this.bid)}`}. ${chips}` : "", gain < 0);
     $("#score").textContent = num(+mine?.total || 0);

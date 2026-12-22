@@ -93,16 +93,22 @@ function makeQuestion(kind, rnd, players, used) {
     if (high <= value) high += step * 5;
     return { kind: type, text, value, low, high, step, hints: [], why };
   }
-  /* Cards: one each, three turned up, and extra hidden ones if the table is small */
-  const deck = shuffle(Array.from({ length: 52 }, (_, i) => (i % 13) + 1), rnd), own = deck.splice(0, players), open = deck.splice(0, 3), rest = deck.splice(0, Math.max(0, 5 - players));
-  const all = [...own, ...open, ...rest], value = all.reduce((a, b) => a + b, 0), n = all.length;
-  return { kind: type, text: `${n} cards lie face down. What do they add up to?`, value, low: Math.min(value, n * 3), high: Math.max(value, n * 11), step: 1, own, open, n,
+  /* Cards: one each, three in the middle that turn up one by one, and extra hidden ones if the table is small.
+     faces: every card in the order they lie on the table, as numbers from 0 to 51 (see cardFace). */
+  const faces = shuffle([...Array(52).keys()], rnd).slice(0, players + 3 + Math.max(0, 5 - players)), worth = (f) => (f % 13) + 1;
+  const all = faces.map(worth), own = all.slice(0, players), open = all.slice(players, players + 3), value = all.reduce((a, b) => a + b, 0), n = all.length;
+  return { kind: type, text: `What do these ${n} cards add up to?`, value, low: Math.min(value, n * 3), high: Math.max(value, n * 11), step: 1, own, open, n, faces,
     hints: open.map((c, i) => `Card ${i + 1} is turned up: ${card(c)}.`), why: `The cards were ${all.map((c) => cardName(c)).join(", ")}.` };
+}
+/* What a player may know about the cards before the end: how many, whose they are, their own, and the ones turned up so far */
+function cardsFor(q, seats, mine, turned) {
+  if (q.kind !== "cards") return {};
+  return { seats: seats.map((p) => p.name), seat: mine, face: mine >= 0 ? q.faces[mine] : -1, shown: q.faces.slice(q.own.length, q.own.length + turned) };
 }
 const cardName = (c) => ({ 1: "A", 11: "J", 12: "Q", 13: "K" })[c] || String(c);
 const card = (c) => (c === 1 ? "an ace, worth 1" : c > 10 ? `a ${{ 11: "jack", 12: "queen", 13: "king" }[c]}, worth ${c}` : c === 8 ? "an 8" : `a ${c}`);
 /* What players may see before the end */
-const publicPart = (q) => ({ kind: q.kind, text: q.text, low: q.low, high: q.high, step: q.step, year: /^In which year/.test(q.text) });
+const publicPart = (q) => ({ kind: q.kind, text: q.text, low: q.low, high: q.high, step: q.step, count: q.n || 0, year: /^In which year/.test(q.text) });
 /* A price as text. Years have no comma. */
 const priceText = (p, q, digits = 0) => (q.year ? String(+p.toFixed(digits)) : num(p, digits));
 
@@ -118,3 +124,52 @@ function botGuess(q, bot, sure, openCards = 0) {
   const spread = ((q.high - q.low) / q.step) * .085;
   return Math.min(q.high, Math.max(q.low, q.value + q.step * spread * (bot.crowd + bot.err * .6) * (1 - .75 * sure)));
 }
+
+/* ---------- Playing cards on the table (for the players' screens) ----------
+   A face is a number from 0 to 51: its value is face % 13 + 1, and its suit is face ÷ 13.
+   The page needs <div class="cards" id="cards"><ol class="deal"></ol><p class="known"></p></div>. */
+const SUITS = ["♠", "♥", "♦", "♣"];
+const okFace = (f) => Number.isInteger(f) && f >= 0 && f < 52;
+const CardRow = {
+  box: null, n: 0, first: 0, known: new Map(),
+  /* m: { count, seats: names of those dealt a card, seat: which one is mine (or -1), face: my card, shown: middle cards turned up so far } */
+  deal(box, m) {
+    const seats = (Array.isArray(m.seats) ? m.seats : []).slice(0, 30);
+    this.box = box; this.n = Math.min(40, Math.max(seats.length, +m.count || 0)); this.first = seats.length; this.known = new Map();
+    const mine = Number.isInteger(m.seat) ? m.seat : -1;
+    $(".deal", box).replaceChildren(...Array.from({ length: this.n }, (_, i) => {
+      const li = document.createElement("li"), c = document.createElement("div"), label = document.createElement("small");
+      c.className = "pc"; c.innerHTML = "<span class='back'></span><span class='front'><b></b><i></i></span>";
+      label.textContent = i === mine ? "You" : i < seats.length ? String(seats[i]).slice(0, 14) : "Middle";
+      li.classList.toggle("mine", i === mine);
+      li.append(c, label);
+      return li;
+    }));
+    box.hidden = false;
+    if (mine >= 0 && okFace(+m.face)) this.turn(mine, +m.face, true);
+    (Array.isArray(m.shown) ? m.shown : []).forEach((f, k) => this.turn(this.first + k, +f, true));
+    this.say();
+  },
+  /* Turn one card face up. i: its place on the table. */
+  turn(i, f, quiet) {
+    const li = $$(".deal li", this.box)[i];
+    if (!li || !okFace(f) || this.known.has(i)) return;
+    const v = (f % 13) + 1, suit = SUITS[Math.floor(f / 13)];
+    $("b", li).textContent = cardName(v); $("i", li).textContent = suit;
+    $(".front", li).classList.toggle("red", suit === "♥" || suit === "♦");
+    li.setAttribute("aria-label", `${$("small", li).textContent}: ${card(v)}`);
+    li.classList.add("up");
+    this.known.set(i, v);
+    if (!quiet) this.say(`A card turns over: ${card(v)}.`);
+  },
+  /* The middle cards turn over in order, left to right */
+  next(f) { this.turn(this.first + [...this.known.keys()].filter((i) => i >= this.first).length, f); },
+  all(faces) { if (Array.isArray(faces)) faces.forEach((f, i) => this.turn(i, +f, true)); this.say(); },
+  /* What you can see, added up. Working out the rest is the game. */
+  say(news = "") {
+    const seen = [...this.known].sort((a, b) => a[0] - b[0]).map(([, v]) => v), down = this.n - seen.length, sum = seen.reduce((a, b) => a + b, 0);
+    const line = !seen.length ? `All ${this.n} are face down.` : !down ? `All turned over: ${seen.join(" + ")} = ${sum}.`
+      : `You can see ${seen.length === 1 ? seen[0] : `${seen.join(" + ")} = ${sum}`}. ${down} ${down === 1 ? "card is" : "cards are"} still face down.`;
+    $(".known", this.box).textContent = (news ? news + " " : "") + line;
+  },
+};

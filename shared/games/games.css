@@ -70,3 +70,24 @@
 .ranks .down { color: var(--bad); }
 @media (max-width: 800px) { .three { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 24px; }
+
+/* How to play: numbered steps and a worked example, on the setup screen and in a pop-up during play */
+.rules { margin-top: 28px; }
+.rules h3 { margin-bottom: .6em; }
+.rules ol { list-style: none; counter-reset: rule; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; }
+.rules li { counter-increment: rule; position: relative; padding-left: 46px; margin: 0; color: var(--soft); }
+.rules li::before { content: counter(rule); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pink); color: var(--on-data); font: 800 17px/1 var(--display); }
+.rules li b { color: var(--ink); }
+.rules .example { margin-top: 22px; padding: 16px 20px; border-left: 4px solid var(--pink); border-radius: 0 14px 14px 0; background: var(--bg); }
+.rules .example h4 { margin: 0 0 6px; font: 700 14px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--pink); }
+.rules .example p { margin: 0 0 8px; } .rules .example p:last-child { margin-bottom: 0; }
+.hud > .help { margin-left: auto; } .hud > .help + button { margin-left: 0; }
+.rules-pop { width: min(780px, calc(100% - 24px)); max-height: calc(100% - 32px); padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--plane); color: var(--ink); }
+.rules-pop::backdrop { background: rgb(0 0 0 / .62); }
+.rules-pop > div { padding: 26px 28px; }
+.rules-pop .rules { margin: 0; }
+.rules-pop .small { margin: 18px 0 12px; }
+@media (max-width: 800px) {
+  .rules ol { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rules-pop > div { padding: 20px 16px; }
+}

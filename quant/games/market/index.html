@@ -43,10 +43,19 @@
         <div class="row" style="margin:22px 0 0"><button type="button" class="main" id="start">Start</button><span class="small" id="bestSay"></span></div>
       </div>
     </div>
-    <div class="tips">
-      <div><h3>1. Bid for the job</h3><p>Everyone picks a spread, the gap between two prices. The narrowest runs the market this round.</p></div>
-      <div><h3>2. Place your prices</h3><p>The market maker puts the gap on the line. They’ll buy at the low end and sell at the high end.</p></div>
-      <div><h3>3. Pick a side</h3><p>Everyone else must buy or sell. Then comes the answer, and whatever they gain, the maker loses.</p></div>
+    <div class="rules" id="rules">
+      <h3>How to play</h3>
+      <ol>
+        <li><b>Bid for the job.</b> Everyone chooses a spread: the gap between a price to buy at and a price to sell at. The smallest spread makes the market.</li>
+        <li><b>The market maker places it.</b> They slide their spread to where they think the answer is. Then they must buy at the low price and sell at the high price, to anyone.</li>
+        <li><b>Everyone else must trade.</b> Buy at the high price if you think the answer is above it. Sell at the low price if you think it’s below. Choose 1 to 3 contracts.</li>
+        <li><b>The answer comes out.</b> Whatever the traders gain, the market maker loses, and the other way round.</li>
+      </ol>
+      <div class="example">
+        <h4>For example</h4>
+        <p>“How many keys does a piano have?” You choose a spread of 10 and win the job. You place it at 80 to 90. Bot Ada buys 2 from you at 90, and Bot Carl sells you 1 at 80. The answer is 88.</p>
+        <p>Ada paid 90 for something worth 88, so you gain 2 on each of hers. You paid Carl 80 for something worth 88, so you gain 8. That’s +12 for you. Choose a spread too wide and someone else gets the job. Too narrow, in the wrong place, and everyone trades against you.</p>
+      </div>
     </div>
   </div>
 
@@ -61,7 +70,7 @@
     <div class="question">
       <h2 id="qText" tabindex="-1"></h2>
       <p class="small" id="range"></p>
-      <ul class="hints" id="hints"></ul>
+      <div class="cards" id="cards" hidden><ol class="deal"></ol><p class="known" aria-live="polite"></p></div>
     </div>
     <div class="line" aria-hidden="true"><div class="spread" id="band" hidden><p><b id="bandBid"></b><b id="bandAsk"></b></p></div><div id="pins"></div><span id="lowEnd"></span><span id="highEnd"></span></div>
     <p class="verdict" id="step" role="status"></p>

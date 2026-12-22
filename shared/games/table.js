@@ -55,7 +55,28 @@ const Table = {
       },
     });
     if (this.lobby.invited) this.who = "friends";
+    this.rules();
     this.setup();
+  },
+  /* If the page has #rules (how to play), a Rules button on the game screen shows them again */
+  rules() {
+    const rules = $("#rules");
+    if (!rules) return;
+    const pop = document.createElement("dialog"), inner = document.createElement("div"), copy = rules.cloneNode(true), note = document.createElement("p"), close = document.createElement("button");
+    copy.removeAttribute("id");
+    /* Open at the top, not scrolled down to the button */
+    $("h3", copy).tabIndex = -1; $("h3", copy).autofocus = true;
+    note.className = "small"; note.textContent = "The game keeps going while you read.";
+    close.type = "button"; close.className = "main"; close.textContent = "Back to the game"; close.onclick = () => pop.close();
+    pop.className = "rules-pop"; pop.setAttribute("aria-label", "How to play");
+    inner.append(copy, note, close); pop.append(inner); document.body.append(pop);
+    pop.onclick = (e) => { if (e.target === pop) pop.close(); };
+    for (const hud of $$(".hud")) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "help"; b.textContent = "Rules"; b.setAttribute("aria-haspopup", "dialog");
+      b.onclick = () => pop.showModal();
+      hud.insertBefore(b, $("#quit", hud));
+    }
   },
 };
 

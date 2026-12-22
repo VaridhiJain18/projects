@@ -43,10 +43,19 @@
         <div class="row" style="margin:22px 0 0"><button type="button" class="main" id="start">Start</button><span class="small" id="bestSay"></span></div>
       </div>
     </div>
-    <div class="tips">
-      <div><h3>1. Guess the number</h3><p>Every round asks for a number that’s hard to know exactly.</p></div>
-      <div><h3>2. Buy or sell it</h3><p>If the price looks too low, buy. Too high, sell. You can sell without owning any.</p></div>
-      <div><h3>3. Get paid the truth</h3><p>At the end, each contract is worth the real answer. The gap to your price is your gain or loss.</p></div>
+    <div class="rules" id="rules">
+      <h3>How to play</h3>
+      <ol>
+        <li><b>Make a guess.</b> Each round asks for a number that’s hard to know exactly, such as the height of a tower or the total of some face-down cards.</li>
+        <li><b>Buy if the prices look too low. Sell if they look too high.</b> “Buy now” and “Sell now” trade straight away at the best price on offer. Or name your own price and wait for someone to take it. You can sell without owning any.</li>
+        <li><b>Watch for clues.</b> Hints arrive during the round, and on card rounds the middle cards turn over one by one. Change your mind as you learn more.</li>
+        <li><b>Get paid the answer.</b> When time runs out, every contract is worth exactly the answer. Holding +3 means you bought 3, and −2 means you sold 2. You can hold up to 10 either way.</li>
+      </ol>
+      <div class="example">
+        <h4>For example</h4>
+        <p>“How many keys does a piano have?” You think about 88. Bot Ada is selling at 80, so you click Buy now. The answer is 88. You paid 80 for something worth 88, so you gain 8 chips. Had you sold at 80, you’d have lost 8.</p>
+        <p>On card rounds, aces are 1, jacks 11, queens 12 and kings 13, and a card you can’t see is worth 7 on average. If yours is a 9 and four are face down, 9 + 4 × 7 = 37 is a fair price.</p>
+      </div>
     </div>
   </div>
 
@@ -63,6 +72,7 @@
       <h2 id="qText" tabindex="-1"></h2>
       <p class="small" id="range"></p>
       <ul class="hints" id="hints" aria-live="polite"></ul>
+      <div class="cards" id="cards" hidden><ol class="deal"></ol><p class="known" aria-live="polite"></p></div>
     </div>
     <div class="floor">
       <div class="desk" id="desk">
@@ -70,8 +80,10 @@
           <button type="button" class="sell" id="sellNow"><b>Sell now</b><span></span></button>
           <button type="button" class="buy" id="buyNow"><b>Buy now</b><span></span></button>
         </div>
+        <p class="small how">These trade straight away, at the best price on offer.</p>
         <p class="stance" id="stance" aria-live="polite"></p>
         <div class="ticket">
+          <p class="small how">Or choose your own price, and wait for someone to take it.</p>
           <div role="group" aria-label="How many"><span>How many</span><button type="button" data-qty="1" aria-pressed="true">1</button><button type="button" data-qty="2" aria-pressed="false">2</button><button type="button" data-qty="3" aria-pressed="false">3</button><button type="button" data-qty="5" aria-pressed="false">5</button></div>
           <div><span>Your price</span><button type="button" class="step" data-by="-1" aria-label="Lower">−</button><input type="number" id="price" inputmode="numeric" aria-label="Your price"><button type="button" class="step" data-by="1" aria-label="Higher">+</button></div>
           <div class="offer"><button type="button" class="sell" id="ask"></button><button type="button" class="buy" id="bid"></button></div>
