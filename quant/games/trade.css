@@ -39,6 +39,4 @@ button.sell:hover:not(:disabled) { background: var(--bad); color: var(--on-data)
 .pc .front.red { color: #c3392a; }
 .deal li.mine .pc { outline: 3px solid var(--pink); outline-offset: 3px; border-radius: 9px; }
 .known { margin: 12px 0 0; font-weight: 600; color: var(--blush); }
-.desk .how { margin: 8px 0 0; }
-.ticket .how { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .pc { transition: none; } }

@@ -1,41 +1,89 @@
-/* The trading desk, the list of prices and the chart */
-.floor { display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 20px; align-items: start; }
-.now { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.now button { min-height: 76px; border-radius: 16px; background: none; display: grid; place-content: center; gap: 2px; padding: 8px; }
-.now b { font: 800 25px/1.05 var(--display); font-stretch: 86%; } .now span { font-size: 16px; }
+/* The pit: one column of prices, with bids on the left and asks on the right. Left always buys, right always sells. */
+.floor { --cols: minmax(0, 1fr) 118px minmax(0, 1fr); display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+.floor { grid-template-rows: auto 1fr; margin-top: 18px; }
+.floor .desk, .floor .settled { grid-column: 1; grid-row: 1 / span 2; }
+.floor .question { grid-column: 2; margin: 0; }
+.floor .question h2 { font-size: clamp(25px, 2.5vw, 35px); }
+.floor .stance { margin: 14px 0 0; font-size: 21px; }
+.floor .deal li { width: 54px; }
+.paper { grid-column: 2; }
+.paper canvas { width: 100%; height: clamp(230px, 100svh - 540px, 400px); background: var(--bg); border: 1px solid var(--line); border-radius: 16px; }
+.floor .sized { margin-top: 0; }
+
+/* Trade now, with the last price and the spread in between */
+.now { display: grid; grid-template-columns: var(--cols); gap: 8px; align-items: stretch; }
+.now button { min-height: 72px; border-radius: 14px; background: none; display: grid; place-content: center; gap: 2px; padding: 6px; }
+.now button b { font: 800 23px/1.05 var(--display); font-stretch: 86%; } .now button span { font-size: 16px; }
 .now .buy:not(:disabled) { background: var(--mint); color: var(--on-data); }
 .now .sell:not(:disabled) { background: var(--bad); color: var(--on-data); }
 .now button:hover:not(:disabled) { filter: brightness(1.12); }
-.ticket { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px; }
-.ticket > div { display: flex; gap: 8px; align-items: center; }
-.ticket > div > span { font-size: 15px; color: var(--soft); width: 74px; flex: none; }
-.ticket input { flex: 1; width: 100%; min-height: 44px; text-align: center; font: 800 22px/1 var(--display); border: 1.5px solid var(--line); border-radius: 12px; background: var(--plane); appearance: textfield; }
-.ticket input::-webkit-inner-spin-button { display: none; }
-.ticket .step, .ticket [data-qty] { padding-inline: 0; width: 48px; flex: none; }
-.ticket [data-qty] { flex: 1; border-radius: 12px; }
-.ticket .offer button { flex: 1; padding-inline: 8px; font-size: 16px; }
-.mine { display: grid; gap: 6px; }
-.mine p { margin: 12px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; }
-.mine button { padding-block: 4px; min-height: 36px; }
+.mid { display: grid; place-content: center; justify-items: center; text-align: center; }
+.mid small, .mid span { font-size: 13.5px; line-height: 1.2; color: var(--soft); }
+.mid b { font: 800 30px/1.1 var(--display); font-stretch: 84%; color: var(--pink); font-variant-numeric: tabular-nums; }
 
-.boards { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; }
-.ladder h3 { font: 600 14px/1.2 var(--body); color: var(--soft); margin: 10px 0 6px; }
-.ladder h3:first-child { margin-top: 0; }
-.ladder div { display: grid; gap: 3px; }
-.ladder button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 12px; border: 0; border-radius: 9px; background: var(--bg); color: var(--ink); overflow: hidden; isolation: isolate; transform: none; }
-.ladder button::before { content: ""; position: absolute; inset: 0 0 0 auto; width: var(--w, 0); background: var(--c); opacity: .3; z-index: -1; transition: width .15s; }
-.ladder button:hover:not(:disabled) { background: var(--c); color: var(--on-data); }
-.ladder b { font: 800 19px/1 var(--display); color: var(--c); font-variant-numeric: tabular-nums; } .ladder button:hover:not(:disabled) b { color: inherit; }
-.ladder i { font-size: 13px; font-style: normal; } .ladder span { margin-left: auto; font-size: 15px; }
-#asks { --c: var(--bad); } #bids { --c: var(--mint); }
-.paper canvas { width: 100%; height: 330px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; }
-.tape { list-style: none; padding: 0; margin: 12px 0 0; font-size: 15px; color: var(--soft); min-height: 150px; }
-.tape li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tape b { color: var(--ink); display: inline-block; min-width: 9ch; }
+/* The latest trade, which fades away */
+.news { height: 24px; margin: 8px 0 2px; font-size: 15px; line-height: 24px; text-align: center; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.news.on { animation: fade 2.4s forwards; }
+.news.own { color: var(--pink); font-weight: 700; animation-duration: 4.5s; }
+@keyframes fade { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
 
-@media (max-width: 1120px) { .floor { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 800px) {
-  .boards { grid-template-columns: 132px minmax(0, 1fr); gap: 12px; }
-  .ladder button { padding-inline: 8px; } .ladder i { display: none; }
-  .paper canvas { height: 350px; } .tape { font-size: 13px; }
-  .now button { min-height: 64px; }
+.heads { display: grid; grid-template-columns: var(--cols); gap: 8px; text-align: center; font: 700 16px/1.2 var(--body); padding-block: 6px 8px; }
+.heads small { display: block; font-weight: 500; font-size: 13px; color: var(--soft); }
+.ladder { position: relative; height: clamp(306px, 100svh - 500px, 544px); overflow-y: auto; overflow-anchor: none; scrollbar-width: none; border-radius: 12px; background: var(--plane); border: 1px solid var(--line); }
+.ladder::-webkit-scrollbar { display: none; }
+.rung { display: grid; grid-template-columns: var(--cols); gap: 8px; height: 34px; }
+.rung button { --c: var(--mint); position: relative; min-height: 0; height: 100%; padding: 0 12px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-radius: 0; background: none; color: var(--ink); display: flex; align-items: center; justify-content: flex-end; gap: 8px; transform: none; font: 800 18px/1 var(--display); isolation: isolate; }
+.rung .a { --c: var(--bad); flex-direction: row-reverse; }
+/* The longer the bar, the more is on offer there */
+.rung button::before { content: ""; position: absolute; z-index: -1; inset: 3px 0 3px auto; width: var(--w, 0); background: var(--c); opacity: .38; border-radius: 6px 0 0 6px; transition: width .15s; }
+.rung .a::before { inset: 3px auto 3px 0; border-radius: 0 6px 6px 0; }
+.rung button i { font: 600 13px/1 var(--body); }
+.rung button.own { box-shadow: inset 0 0 0 2px var(--pink); border-radius: 7px; } .rung button.own i { color: var(--pink); }
+/* What a click would do, shown under the pointer */
+.rung button::after { position: absolute; left: 12px; font: 600 13.5px/1 var(--body); color: var(--c); }
+.rung .a::after { left: auto; right: 12px; }
+.rung button:focus-visible { outline-offset: -3px; }
+.rung button:focus-visible::after { content: "Bid"; } .rung .a:focus-visible::after { content: "Ask"; }
+@media (hover: hover) {
+  .rung button:hover { color: var(--ink); background: color-mix(in srgb, var(--c) 20%, transparent); }
+  .rung button:hover::after { content: "Bid"; } .rung .a:hover::after { content: "Ask"; }
+  .rung.above .b:hover::after { content: "Buy now"; } .rung.below .a:hover::after { content: "Sell now"; }
+  .rung button.own:hover::after { content: "Take back"; }
 }
+.rung .p { position: relative; display: grid; place-items: center; background: var(--bg); font: 700 17px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--soft); }
+.rung.above .p { color: var(--bad); } .rung.below .p { color: var(--mint); }
+.rung.gap .p { background: color-mix(in srgb, var(--pink) 13%, var(--bg)); }
+.rung.last .p { background: var(--pink); color: var(--on-data); font-weight: 800; }
+/* A trade lights up its price, then disappears */
+.rung em { position: absolute; inset: 1px; border-radius: 7px; display: grid; place-items: center; font-style: normal; color: var(--on-data); background: var(--mint); opacity: 0; pointer-events: none; }
+.rung em small { position: absolute; right: 8px; font-size: 14px; }
+.rung em.down { background: var(--bad); }
+.rung em.on { animation: hit 1.3s forwards; }
+@keyframes hit { 0% { opacity: 1; transform: scaleX(1.12); } 12%, 55% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+.mine { display: grid; gap: 6px; margin-top: 12px; }
+.mine p { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; }
+.mine p[hidden] { display: none; }
+.mine button { padding-block: 4px; min-height: 36px; }
+.mine #centre { justify-self: center; }
+
+@media (max-width: 1000px) {
+  .floor { grid-template-columns: minmax(0, 1fr); }
+  .floor .question, .floor .desk, .floor .settled, .paper { grid-column: 1; grid-row: auto; }
+  .floor .stance { font-size: 19px; margin-top: 10px; }
+  .paper canvas { height: 260px; }
+}
+@media (max-width: 800px) {
+  .floor { --cols: minmax(0, 1fr) 92px minmax(0, 1fr); }
+  .hud { gap: 8px; } .hud b { font-size: 19px; } .hud span { font-size: 12.5px; } .hud > button { padding: 6px 9px; font-size: 14px; min-height: 40px; }
+  /* Keep everything above the column the same height, so that it never slides away under a thumb */
+  .floor .stance { font-size: 16.5px; line-height: 1.25; min-height: 2.5em; }
+  .floor .known { font-size: 15.5px; line-height: 1.3; min-height: 3.9em; }
+  /* One line of news, with the latest first */
+  .floor .hints { flex-flow: row-reverse nowrap; justify-content: flex-end; height: 38px; overflow: auto hidden; scrollbar-width: none; }
+  .floor .hints li { flex: none; }
+  .rung em small { right: 4px; font-size: 13px; }
+  .now button { min-height: 62px; } .now button b { font-size: 20px; } .mid b { font-size: 25px; }
+  .ladder { height: 360px; } .rung { height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .rung em.on { animation-timing-function: steps(1, end); } }

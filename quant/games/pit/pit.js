@@ -41,7 +41,7 @@ const host = {
   /* Tell one player about the round, perhaps after it has begun */
   greet(id) {
     const g = this.game, q = g.q;
-    Table.tell({ t: "q", i: g.i, n: g.n, secs: g.secs, left: g.secs - (performance.now() - g.began) / 1000, limit: LIMIT, card: g.cards[id] || 0, hints: q.hints.slice(0, g.clues), ...publicPart(q), ...cardsFor(q, g.seats, g.seats.findIndex((p) => p.id === id), g.clues) }, id);
+    Table.tell({ t: "q", i: g.i, n: g.n, secs: g.secs, left: g.secs - (performance.now() - g.began) / 1000, limit: LIMIT, last: g.last, card: g.cards[id] || 0, hints: q.hints.slice(0, g.clues), ...publicPart(q), ...cardsFor(q, g.seats, g.seats.findIndex((p) => p.id === id), g.clues) }, id);
   },
   joined(id) { if (this.game?.open) { this.greet(id); this.push(); } },
   left(id) { if (this.game && this.traders().length < 2) return this.end(); if (this.game?.open) { this.game.book.cancel(id); this.push(); } },
@@ -56,7 +56,7 @@ const host = {
     const g = this.game, names = Object.fromEntries(this.traders().map((p) => [p.id, p.name]));
     for (const t of g.book.place(id, side, this.snap(price), qty, rest)) {
       g.last = t.price;
-      Table.tell({ t: "trade", at: (performance.now() - g.began) / 1000, price: t.price, qty: t.qty, side: t.side, buyer: names[t.buyer] || "Someone", seller: names[t.seller] || "Someone" });
+      Table.tell({ t: "trade", at: (performance.now() - g.began) / 1000, price: t.price, qty: t.qty, side: t.side, b: t.buyer, s: t.seller, buyer: names[t.buyer] || "Someone", seller: names[t.seller] || "Someone" });
     }
     this.push();
   },
@@ -68,19 +68,18 @@ const host = {
     this.later(() => {
       g.pushing = false;
       if (!g.open) return;
-      const bids = g.book.levels(1), asks = g.book.levels(-1), mine = (o) => (o ? [o.price, o.qty] : null);
+      const bids = g.book.levels(1, 20), asks = g.book.levels(-1, 20), mine = (o) => (o ? [o.price, o.qty] : null);
       for (const { id } of Table.people()) Table.tell({ t: "book", bids, asks, ...g.book.account(id), bid: mine(g.book.waiting(id, 1)), ask: mine(g.book.waiting(id, -1)) }, id);
     }, 120);
   },
   bot(b) {
-    const g = this.game, q = g.q, gone = (performance.now() - g.began) / 1000 / g.secs;
-    const sure = q.kind === "maths" ? gone : g.clues / Math.max(1, q.hints.length);
+    const g = this.game, q = g.q, sure = g.clues / Math.max(1, q.hints.length);
     let guess = botGuess(q, b, sure, g.clues);
     /* Like people, they wonder whether the last trader knew something */
     if (g.last !== null) guess += (g.last - guess) * .2;
     /* and change their minds a little from one moment to the next, which keeps the market moving */
     guess += bell() * q.step * 3;
-    const pos = g.book.account(b.id).pos, mid = guess - pos * q.step * .4, w = q.step * (q.kind === "cards" ? 2 : 3) * (1.2 - .5 * sure);
+    const pos = g.book.account(b.id).pos, mid = guess - pos * q.step * .4, w = q.step * (q.kind === "cards" || q.kind === "live" ? 2 : 3) * (1.2 - .5 * sure);
     const ask = g.book.best(-1), bid = g.book.best(1), some = () => 1 + Math.floor(Math.random() * 2);
     if (ask && ask.id !== b.id && ask.price < mid - w * .4 && Math.random() < .7) return this.order(b.id, 1, ask.price, some(), false);
     if (bid && bid.id !== b.id && bid.price > mid + w * .4 && Math.random() < .7) return this.order(b.id, -1, bid.price, some(), false);
@@ -128,13 +127,12 @@ const view = {
     if (m.i === 0) $("#score").textContent = 0;
     $("#qText").textContent = m.text;
     const cards = m.kind === "cards";
-    $("#range").textContent = `Prices run from ${this.f(this.q.low)} to ${this.f(this.q.high)}. ${cards ? "Aces are 1, jacks 11, queens 12 and kings 13. A card you can’t see is worth 7 on average." : `Each ${num(this.q.step)} you are better off earns a chip.`}`;
+    $("#range").textContent = `Prices run from ${this.f(this.q.low)} to ${this.f(this.q.high)}. ${m.tip ? m.tip + " " : ""}${cards ? "Aces are 1, jacks 11, queens 12 and kings 13. A card you can’t see is worth 7 on average." : `Each ${num(this.q.step)} you are better off earns a chip.`}`;
     $("#hints").replaceChildren(); $("#hints").hidden = cards; $("#cards").hidden = !cards;
     if (cards) CardRow.deal($("#cards"), m);
     else for (const h of m.hints || []) this.clue(h);
-    $("#tape").replaceChildren();
-    Object.assign($("#price"), { min: this.q.low, max: this.q.high, step: this.q.step });
-    this.setPrice((this.q.low + this.q.high) / 2);
+    this.last = Number.isFinite(m.last) ? m.last : null; $("#lastPrice").textContent = this.last === null ? "–" : this.f(this.last); $("#news").textContent = ""; $("#stance").hidden = false;
+    Ladder.build(this.q, (p) => this.f(p));
     this.prices({ bids: [], asks: [], pos: 0, cash: 0, bid: null, ask: null });
     $("#qText").focus({ preventScroll: true });
     if (m.i === 0) Table.focusOn($("#play"));
@@ -142,23 +140,11 @@ const view = {
     this.draw();
   },
   clue(text, secret) { const li = document.createElement("li"); li.textContent = text; li.classList.toggle("secret", !!secret); $("#hints").append(li); },
-  setPrice(p) { const { low, high, step } = this.q; $("#price").value = Math.min(low + Math.floor((high - low) / step) * step, Math.max(low, low + Math.round(((Number.isFinite(p) ? p : low) - low) / step) * step)); this.labels(); },
-  labels() {
-    const p = this.f(+$("#price").value);
-    $("#bid").textContent = `Offer to buy at ${p}`; $("#ask").textContent = `Offer to sell at ${p}`;
-  },
   prices(m) {
     this.pos = +m.pos; this.cash = +m.cash; this.bids = m.bids; this.asks = m.asks;
-    const most = Math.max(5, ...m.bids.map((l) => +l[1]), ...m.asks.map((l) => +l[1]));
-    const fill = (rows, levels, own, word) => rows.forEach((b, i) => {
-      const l = levels[i];
-      b.disabled = !l; b.dataset.price = l ? +l[0] : "";
-      $("b", b).textContent = l ? this.f(+l[0]) : "–"; $("span", b).textContent = l ? +l[1] : "";
-      $("i", b).textContent = l && own && +own[0] === +l[0] ? "yours" : "";
-      b.style.setProperty("--w", l ? (100 * l[1]) / most + "%" : "0%");
-      b.setAttribute("aria-label", l ? `${word} at ${this.f(+l[0])}, ${+l[1]} available` : "No offer");
-    });
-    fill($$("#asks button").reverse(), m.asks, m.ask, "Buy"); fill($$("#bids button"), m.bids, m.bid, "Sell");
+    Ladder.show(m, this.last);
+    const a = m.asks[0], b = m.bids[0];
+    $("#spread").textContent = a && b ? `Spread ${num(a[0] - b[0])}` : "No spread yet";
     const now = (b, l, word) => { b.disabled = !l; b.dataset.price = l ? +l[0] : ""; $("b", b).textContent = word; $("span", b).textContent = l ? `at ${this.f(+l[0])}` : "nobody yet"; };
     now($("#buyNow"), m.asks[0], "Buy now"); now($("#sellNow"), m.bids[0], "Sell now");
     for (const [id, o, word] of [["#myBid", m.bid, "buy"], ["#myAsk", m.ask, "sell"]]) { $(id).hidden = !o; if (o) $("span", $(id)).textContent = `You’re offering to ${word} ${+o[1]} at ${this.f(+o[0])}`; }
@@ -169,27 +155,31 @@ const view = {
   stance() {
     const { pos, cash, q } = this, even = pos ? -cash / pos : 0, locked = Math.round(cash / q.step), box = $("#stance");
     /* With nothing held, say what the prices on offer mean */
-    const a = this.asks[0], b = this.bids[0], hint = a && b ? ` Think it’s above ${this.f(+a[0])}? Buy now. Below ${this.f(+b[0])}? Sell now.`
-      : a ? ` Think it’s above ${this.f(+a[0])}? Buy now.` : b ? ` Think it’s below ${this.f(+b[0])}? Sell now.` : " Nobody has named a price yet. Name yours below.";
+    const a = this.asks[0], b = this.bids[0], hint = a && b ? ` Answer above ${this.f(+a[0])}? Buy now. Below ${this.f(+b[0])}? Sell now.`
+      : a ? ` Answer above ${this.f(+a[0])}? Buy now.` : b ? ` Answer below ${this.f(+b[0])}? Sell now.` : " Nobody has named a price yet. Click beside a price to go first.";
     box.textContent = !pos
-      ? (locked ? `You hold nothing, with ${signed(locked)} chips locked in.` : "You hold nothing yet.") + hint
+      ? (locked ? `Nothing held, ${signed(locked)} ${Math.abs(locked) === 1 ? "chip" : "chips"} so far.` : "You hold nothing yet.") + hint
       : pos > 0 ? `You’ve bought ${pos}. You gain if the answer is above ${this.f(even, 1)}.` : `You’ve sold ${-pos}. You gain if the answer is below ${this.f(even, 1)}.`;
     if (Math.abs(pos) >= q.limit) box.textContent += " That’s the limit.";
   },
   trade(m) {
     this.trades.push({ at: +m.at, price: +m.price, side: m.side });
-    const li = document.createElement("li"), b = document.createElement("b");
-    b.textContent = `${+m.qty} at ${this.f(+m.price)}`;
-    li.append(b, ` ${String(m.buyer).slice(0, 16)} bought from ${String(m.seller).slice(0, 16)}`);
-    $("#tape").prepend(li);
-    while ($("#tape").children.length > 6) $("#tape").lastChild.remove();
+    this.last = +m.price; $("#lastPrice").textContent = this.f(this.last);
+    Ladder.flash(this.last, +m.qty, m.side);
+    /* One line about it, which fades. Your own trades are not pushed out by other people's straight away. */
+    const me = Table.me(), own = m.b === me || m.s === me, box = $("#news"), who = (n) => String(n).slice(0, 16), at = `${+m.qty} at ${this.f(this.last)}`;
+    if (own || performance.now() - (this.told || 0) > 2500) {
+      if (own) this.told = performance.now();
+      box.textContent = m.b === me ? `You bought ${at} from ${who(m.seller)}` : m.s === me ? `You sold ${at} to ${who(m.buyer)}` : `${who(m.buyer)} bought ${at} from ${who(m.seller)}`;
+      box.className = "news"; void box.offsetWidth; box.className = `news on ${own ? "own" : ""}`;
+    }
     this.draw();
   },
   settle(m) {
     this.halt(); $("#left").textContent = 0;
     this.pos = +m.pos; this.cash = +m.cash; this.answer = +m.value;
     const mine = m.board.find((r) => r?.id === Table.me()), gain = +m.gain || 0;
-    $("#desk").hidden = true; $("#settled").hidden = false; for (const b of $$(".ladder button")) b.disabled = true;
+    $("#desk").hidden = true; $("#settled").hidden = false; $("#stance").hidden = true;
     $("#answer").textContent = this.f(this.answer);
     if (this.q.kind === "cards") CardRow.all(m.faces);
     say($("#verdict"), !this.pos && !this.cash ? "You didn’t trade this round." : `${this.pos > 0 ? `You had bought ${this.pos}, breaking even at ${this.f(-this.cash / this.pos, 1)}.` : this.pos < 0 ? `You had sold ${-this.pos}, breaking even at ${this.f(-this.cash / this.pos, 1)}.` : "You ended holding nothing."} ${signed(gain)} ${Math.abs(gain) === 1 ? "chip" : "chips"}.`, gain < 0);
@@ -235,18 +225,30 @@ const view = {
 };
 
 /* ---------- Controls ---------- */
-const row = `<button type="button" disabled><b>–</b><i></i><span></span></button>`;
-$("#asks").innerHTML = $("#bids").innerHTML = row.repeat(4);
 const send = (side, price, rest) => { if (Number.isFinite(price) && view.answer === null) Table.send({ t: "order", side, price, qty: view.qty, rest }); };
-for (const b of $$("#asks button, #buyNow")) b.onclick = () => b.dataset.price && send(1, +b.dataset.price, false);
-for (const b of $$("#bids button, #sellNow")) b.onclick = () => b.dataset.price && send(-1, +b.dataset.price, false);
-$("#bid").onclick = () => { view.setPrice(+$("#price").value); send(1, +$("#price").value, true); };
-$("#ask").onclick = () => { view.setPrice(+$("#price").value); send(-1, +$("#price").value, true); };
+$("#buyNow").onclick = (e) => { const p = e.currentTarget.dataset.price; if (p) send(1, +p, false); };
+$("#sellNow").onclick = (e) => { const p = e.currentTarget.dataset.price; if (p) send(-1, +p, false); };
+let clicked = 0;
+$("#ladder").onclick = (e) => {
+  const b = e.target.closest("button"), side = b?.classList.contains("b") ? 1 : -1, now = performance.now(), quick = now - clicked < 500;
+  if (!b) return;
+  Ladder.use(); clicked = now;
+  /* The second half of a double click must not take back the order the first half made */
+  if (b.classList.contains("own")) { if (!quick) Table.send({ t: "cancel", side }); } else if (!quick || e.detail < 2) send(side, +b.parentElement.dataset.price, true);
+};
+$("#ladder").onkeydown = (e) => {
+  const b = e.target.closest("button"), to = { ArrowUp: b?.parentElement.previousElementSibling, ArrowDown: b?.parentElement.nextElementSibling, ArrowLeft: b?.parentElement, ArrowRight: b?.parentElement }[e.key];
+  if (!b || !to) return;
+  e.preventDefault(); Ladder.use();
+  const next = $(e.key === "ArrowLeft" ? ".b" : e.key === "ArrowRight" ? ".a" : b.classList.contains("b") ? ".b" : ".a", to);
+  b.tabIndex = -1; next.tabIndex = 0; next.focus();
+};
+$("#ladder").onpointerenter = (e) => { Ladder.over = e.pointerType === "mouse"; };
+$("#ladder").onpointerleave = () => { Ladder.over = false; };
+for (const t of ["wheel", "touchstart", "touchmove"]) $("#ladder").addEventListener(t, () => Ladder.use(), { passive: true });
+$("#centre").onclick = () => Ladder.centre(true);
 $("#myBid button").onclick = () => Table.send({ t: "cancel", side: 1 });
 $("#myAsk button").onclick = () => Table.send({ t: "cancel", side: -1 });
-for (const b of $$("[data-by]")) b.onclick = () => view.setPrice(+$("#price").value + b.dataset.by * view.q.step);
-$("#price").oninput = () => view.labels();
-$("#price").onchange = () => view.setPrice(+$("#price").value);
 for (const b of $$("[data-qty]")) b.onclick = () => { view.qty = +b.dataset.qty; for (const o of $$("[data-qty]")) o.setAttribute("aria-pressed", o === b); };
 $("#next").onclick = () => host.next();
 $("#quit").onclick = () => Table.quit(() => host.end());

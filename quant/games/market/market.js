@@ -50,7 +50,7 @@ const host = {
     g.most = Math.round(((q.high - q.low) / q.step) * .35);
     g.playing = all.map((p) => p.id); g.cards = {};
     if (q.own) all.forEach((p, k) => { g.cards[p.id] = q.own[k]; });
-    for (const b of g.bots) { Object.assign(b, { crowd, err: bell(), card: g.cards[b.id] }); b.guess = botGuess(q, b, .35, 1); }
+    for (const b of g.bots) { Object.assign(b, { crowd, err: bell(), card: g.cards[b.id] }); b.guess = botGuess(q, b, .35, q.kind === "cards" ? 1 : 0); }
     for (const p of Table.people()) Table.tell({ t: "q", i: g.i, n: g.n, secs: g.secs, most: g.most, ...publicPart(q), ...cardsFor(q, all, all.findIndex((x) => x.id === p.id), 1) }, p.id);
     this.ask("width", g.playing, this.pickMaker);
     for (const b of g.bots) this.later(() => this.answer(b.id, Math.max(1, Math.round(g.most * (.15 + Math.random() * .45)))), 900 + Math.random() * 2500);
@@ -124,7 +124,7 @@ const view = {
     $("#at").textContent = `${+m.i + 1} of ${+m.n}`; $("#maker").textContent = "–";
     $("#qText").textContent = m.text;
     const cards = m.kind === "cards";
-    $("#range").textContent = `Somewhere from ${this.f(this.q.low)} to ${this.f(this.q.high)}. ${cards ? "Aces are 1, jacks 11, queens 12 and kings 13. A card you can’t see is worth 7 on average." : `Each ${num(this.q.step)} is worth a chip.`}`;
+    $("#range").textContent = `Somewhere from ${this.f(this.q.low)} to ${this.f(this.q.high)}. ${m.tip ? m.tip + " " : ""}${cards ? "Aces are 1, jacks 11, queens 12 and kings 13. A card you can’t see is worth 7 on average." : `Each ${num(this.q.step)} is worth a chip.`}`;
     $("#cards").hidden = !cards;
     if (cards) CardRow.deal($("#cards"), m);
     $("#lowEnd").textContent = this.f(this.q.low); $("#highEnd").textContent = this.f(this.q.high);
